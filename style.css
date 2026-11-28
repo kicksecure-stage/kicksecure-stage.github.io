@@ -361,6 +361,20 @@ img.media-sized:not(.media-figure)[width][height] { contain: size; }
 .wiki-content .mw-cite-backlink a {
   padding-block: 0;
 }
+/* WCAG 2.5.8: a link that is the WHOLE content of a wikitable cell (or cell paragraph) is a
+   STANDALONE tap target. The base cell-link rule above adds vertical padding (height), but a SHORT
+   solo label ("ISO", "I2P") is still under 24px WIDE and crowded by its neighbour cells, so it
+   fails 2.5.8 on width. The generator stamps exactly these solo links (a.cell-link-solo, mirroring
+   taptarget.py's standalone rule -- CSS `:only-child` cannot see the text nodes that tell a solo
+   cell from an in-sentence one), so box each to a >=24x24 hit area. inline-block (NOT inline-flex:
+   flex drops whitespace-only text nodes between children, so a formatted label like `<a><strong>A
+   </strong> <em>B</em></a>` would render "AB"); the label keeps normal inline flow and wrapping
+   inside the box. An in-sentence cell link is NOT marked, so it is left untouched. */
+.wiki-content :is(td, th) a.cell-link-solo {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+}
 /* Gallery caption file-links (`<gallery>` thumbnail labels) render in a SMALLER font than body
    text, so the base padding above does not reach 24px; and a caption is crowded by its own
    thumbnail link above (on mobile, by the next thumbnail below too). Pad to clear 24px for the
