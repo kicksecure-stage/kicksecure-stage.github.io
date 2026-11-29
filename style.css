@@ -353,8 +353,10 @@ img.media-sized:not(.media-figure)[width][height] { contain: size; }
    their own marker sizing -- taptarget.py exempts sup markers, so this is a no-tap-regression. The
    exclusion is REQUIRED, not redundant with the reset: this rule's heavy :not chain out-specifies
    the reset's (0,1,2), so without it a marker in a list item/cell wins the cascade and is re-padded
-   to ~30px (the citation over-pad). Same `:not(sup a)` alignment as the references + resource rules. */
-.wiki-content :is(li, dd, dt, td, th, figcaption, .info-box) a:not(sup a):not(.cta-button):not(.button):not(.pill):not(.download-button-v2):not(.hero-download-button):not(.headline-anchor) {
+   to ~30px (the citation over-pad). Same `:not(sup a)` alignment as the references + resource rules.
+   Solo cell links (a.cell-link-solo) are excluded: they take their 24px HEIGHT from min-height
+   (inline-block, below), so on those this padding would only add removable table-row height. */
+.wiki-content :is(li, dd, dt, td, th, figcaption, .info-box) a:not(sup a):not(.cta-button):not(.button):not(.pill):not(.download-button-v2):not(.hero-download-button):not(.headline-anchor):not(.cell-link-solo) {
   padding-block: 3px;
 }
 .wiki-content sup a,
@@ -362,9 +364,11 @@ img.media-sized:not(.media-figure)[width][height] { contain: size; }
   padding-block: 0;
 }
 /* WCAG 2.5.8: a link that is the WHOLE content of a wikitable cell (or cell paragraph) is a
-   STANDALONE tap target. The base cell-link rule above adds vertical padding (height), but a SHORT
-   solo label ("ISO", "I2P") is still under 24px WIDE and crowded by its neighbour cells, so it
-   fails 2.5.8 on width. The generator stamps exactly these solo links (a.cell-link-solo, mirroring
+   STANDALONE tap target. A SHORT solo label ("ISO", "I2P") is under 24px WIDE and crowded by its
+   neighbour cells, so it fails 2.5.8 on width; it takes its 24px HEIGHT from min-height here, NOT
+   the base cell-link padding (excluded above, so boxing a solo cell link does not grow table-row
+   height -- an inline-block box counts its padding in layout, where an inline link did not). The
+   generator stamps exactly these solo links (a.cell-link-solo, mirroring
    taptarget.py's standalone rule -- CSS `:only-child` cannot see the text nodes that tell a solo
    cell from an in-sentence one), so box each to a >=24x24 hit area. inline-block (NOT inline-flex:
    flex drops whitespace-only text nodes between children, so a formatted label like `<a><strong>A
@@ -417,7 +421,7 @@ img.media-sized:not(.media-figure)[width][height] { contain: size; }
    (archive icon AND an inline [N] citation sharing the paragraph -- both keep their own sizing); the
    .link-icon is an <img>, not matched. At body line-height the ~25px box does not overlap, so a
    prose <p> carrying an external link is padded harmlessly; buttons keep their own sizing. */
-.wiki-content p:has(.ext-link-to-archive) a:not(sup a):not(.cta-button):not(.button):not(.pill):not(.download-button-v2):not(.hero-download-button) {
+.wiki-content p:has(.ext-link-to-archive) a:not(sup a):not(.cta-button):not(.button):not(.pill):not(.download-button-v2):not(.hero-download-button):not(.cell-link-solo) {
   padding-block: 3px;
 }
 /* Production wiki image-sizing classes ({{img-height-N}}): a logo sized by HEIGHT, width auto.

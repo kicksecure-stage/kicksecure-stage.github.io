@@ -54,10 +54,11 @@
         var ents = entries, e;
         if (!_geomSizes) { _geomSizes = new Map(); }
         for (e = 0; e < ents.length; e++) {
-          var bb = ents[e].borderBoxSize, cb = ents[e].contentBoxSize, cr = ents[e].contentRect.width;
+          var bb = ents[e].borderBoxSize, cb = ents[e].contentBoxSize, cr = ents[e].contentRect;
           _geomSizes.set(ents[e].target, {
             border: (bb && bb.length) ? bb[0].inlineSize : undefined,
-            content: (cb && cb.length) ? cb[0].inlineSize : cr
+            content: (cb && cb.length) ? cb[0].inlineSize : cr.width,
+            borderBlock: (bb && bb.length) ? bb[0].blockSize : undefined
           });
         }
         var vals = [], k;
@@ -67,10 +68,14 @@
     }
     return function (el, box) { _geomRO.observe(el, box ? { box: box } : undefined); };
   }
-  // Inline size of an observed element from the latest RO delivery (undefined until its first entry
-  // arrives), by box. A cached ENTRY read, so a widget measures width with zero forced layout.
-  function geomBorderInlineSize(el) { var s = _geomSizes && _geomSizes.get(el); return s ? s.border : undefined; }
-  function geomContentInlineSize(el) { var s = _geomSizes && _geomSizes.get(el); return s ? s.content : undefined; }
+  // One box measurement of an observed element from the latest RO delivery (undefined until its
+  // first entry arrives). A cached ENTRY read, so a widget measures with zero forced layout. The
+  // three box accessors share this single guard so the "no delivery yet" / "not observed" branches
+  // live in one place (covered by the no-RO table sync and an uncached group read).
+  function geomSize(el, field) { var s = _geomSizes && _geomSizes.get(el); return s ? s[field] : undefined; }
+  function geomBorderInlineSize(el) { return geomSize(el, "border"); }
+  function geomContentInlineSize(el) { return geomSize(el, "content"); }
+  function geomBorderBlockSize(el) { return geomSize(el, "borderBlock"); }
 
   // Single source of truth for every localStorage key this site may set. The
   // Browser Storage page enumerates THIS (no separate hardcoded list), and the
@@ -1441,9 +1446,22 @@
   // Measure the bottom-stack's rendered height (read), then apply it as body padding + a
   // back-to-top lift (write) -- split so the shared geometry batcher runs this read alongside
   // every other widget's read, before any write. -1 = no stack (leave body padding untouched).
+  // LIVE offsetHeight read: for the synchronous click-path resync only (a banner dismiss wants the
+  // fresh height before the RO fires).
   function _bottomStackHeight() {
     var stack = document.querySelector(".bottom-stack");
     return stack ? stack.offsetHeight : -1;
+  }
+  // BATCHED measure (RO path): read the height from the cached ResizeObserver border-box size, a
+  // free post-layout read, so a sibling widget's write EARLIER in the same RO delivery cannot force
+  // this read to synchronously relayout (the intermittent homepage "forced reflow" charged here).
+  // offsetHeight stays only as a pre-first-entry fallback -- the initial observe always delivers the
+  // stack's entry, so the cache is populated before this ever runs.
+  function _bottomStackHeightBatched() {
+    var stack = document.querySelector(".bottom-stack");
+    if (!stack) return -1;
+    var h = geomBorderBlockSize(stack);
+    return h !== undefined ? h : stack.offsetHeight;
   }
   function _applyBottomStack(h) {
     if (h >= 0) { document.body.style.paddingBottom = h + "px"; }
@@ -1464,7 +1482,7 @@
       // see each other's layout-dirtying write (the cross-observer forced reflow). The initial
       // observe fires once (first spacer set) and covers window-resize + font/content reflow +
       // banner-dismiss (the stack shrinks -> refires) with no init-time cost.
-      geomObserver(_bottomStackHeight, _applyBottomStack)(stack);
+      geomObserver(_bottomStackHeightBatched, _applyBottomStack)(stack);
     } else {
       // No ResizeObserver (very old browser / jsdom): defer the first read with rAF so even the
       // fallback does not force a synchronous layout in the init task; resize keeps it in sync.
