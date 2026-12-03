@@ -2555,6 +2555,24 @@ code:empty { display: none; }
 .admonition-title > i { font-size: 1rem; line-height: 1; width: 1.1em; text-align: center; color: var(--callout); }
 .admonition-body > :first-child { margin-top: 0; }
 .admonition-body > :last-child { margin-bottom: 0; }
+/* FA-GLYPH custom admonition ({{mbox|icon=fa-...}}): the box carries a 1rem icon but NO header
+   label -- its "title" text is a bold prefix INSIDE the body. So the icon must sit in a left
+   gutter beside the body's FIRST line (the admonition idiom shared with .info-box.has-icon), never
+   stacked on its own line above it. Grid gutter + align-items:start pins the icon to line 1; the
+   icon box is exactly one line tall (1lh) so its vertically-centered glyph lands on the first text
+   line no matter how the body wraps on a narrow viewport (the self-adjusting replacement for a
+   hardcoded top offset). minmax(0,1fr) lets long inline code / URLs wrap instead of overflowing.
+   SCOPED to the glyph case (title has a direct <i>): a custom image= title holds an arbitrary-
+   height <img>, which 1lh would overflow (the base .admonition-title centers it) and whose
+   intrinsic width would collapse the body column -- that case keeps the plain stacked block layout.
+   Typed admonitions (.admonition-note etc.) keep their icon+label header row and are untouched. */
+.admonition-custom:has(> .admonition-title > i) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 0.5rem;
+}
+.admonition-custom:has(> .admonition-title > i) > .admonition-title { height: 1lh; margin: 0; }
 /* #34: the title's brand-hue LABEL text dips just under WCAG AA 4.5:1 on the component's own 7%
    LIGHT tint (blue 4.17, green 3.02, purple 4.30, amber 4.16, red 4.13). Darken the LABEL to the
    house status-hue set (same treatment as the qualitative .cell-* glyphs), keeping the bright
