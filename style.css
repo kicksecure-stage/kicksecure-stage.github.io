@@ -509,7 +509,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
 .ext-link-to-archive > a:hover { color: var(--link); text-decoration: none; }
 /* The archive marker is the Internet Archive logo (a self-hosted PNG, CSP img-src 'self',
    Tor-Safest-compatible raster) centered in the 24px target. */
-.ext-link-to-archive .ia-archive-icon { height: 16px; width: auto; display: block; contain: size; overflow: hidden; }  /* 16px: proportional to heading caps, not oversized; contain:size + overflow:hidden -> zero-CLS, see .explainer-check */
+.ext-link-to-archive .ia-archive-icon { height: 16px; width: auto; display: block; contain: size; overflow: hidden; }  /* 16px: proportional to heading caps, not oversized; contain:size + overflow:hidden -> zero-CLS, see the zero-CLS note */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -560,7 +560,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
    46px cap below so a callout can never blow it up -- the root fix for the cross-wiki (Authenticode)
    oversize. GitHub, cross-wiki, and external brand icons all route through this shape. */
 .link-icon-widget { display: inline-flex; align-items: center; gap: 0.4em; }
-.link-icon { display: inline-block; contain: size; overflow: hidden; width: auto; height: var(--link-icon-size); vertical-align: -0.18em; }  /* contain:size + overflow:hidden -> zero-CLS, see .explainer-check */
+.link-icon { display: inline-block; contain: size; overflow: hidden; width: auto; height: var(--link-icon-size); vertical-align: -0.18em; }  /* contain:size + overflow:hidden -> zero-CLS, see the zero-CLS note */
 /* WCAG 2.5.8 target-size: the trailing icon-only .onion-link (tor glyph, no text label) is a
    STANDALONE tap target, so it needs a >=24x24 CSS-px hit box -- the glyph keeps its small size,
    centred in the box. Sizing the ANCHOR (not the <img>) keeps the box >=24 even before the lazy
@@ -713,9 +713,12 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
 }
 /* Whonix production draws a 2px brand-blue rule under the nav; Kicksecure does not. */
 body.site-whonix .site-header { border-bottom: 1px solid rgb(34 167 223 / 40%); }
-/* Whonix header mark is a PORTRAIT padlock (377x500); size it by height, auto width, so it
-   is not squished into the square box the Kicksecure (rectangle) logo uses. */
-body.site-whonix .site-logo-img { width: auto; }
+/* Whonix header mark is a PORTRAIT padlock (377x500); height-driven, auto width via its aspect
+   ratio, so it is not squished into the square box the Kicksecure (rectangle) logo uses. */
+body.site-whonix .site-logo-mark {
+  width: auto; aspect-ratio: 377 / 500;
+  background-image: url(Whonix-logo-standard.svg);
+}
 /* the bar spans the viewport, but its CONTENT is constrained + centered to the article
    column (prod), so the logo/nav/donate align with the content below instead of the edges. */
 .site-header-inner {
@@ -737,18 +740,22 @@ body.site-whonix .site-logo-img { width: auto; }
   gap: 0.4rem;
 }
 .site-logo:hover { color: var(--link); text-decoration: none; }
-/* Shield logo: production renders the rectangle SVG at a fixed 44x44 square. */
-.site-logo-img { display: block; height: 44px; width: 44px; }
+/* Shield logo painted as a background-image on a decorative box (no <img>, so a blocked image
+   leaves no broken-image box); production renders the rectangle SVG in a fixed 44x44 square. */
+.site-logo-mark {
+  display: block; height: 44px; width: 44px; flex: none;
+  background: center / contain no-repeat url(Kicksecure-logo-rectangle.svg);
+}
 /* Subtle lift on the logo mark on top of the colour-shift baseline above: pointer hover
    (@media hover:hover, so a touch tap cannot leave it stuck scaled) AND keyboard focus-visible
    get the SAME cue; reduced-motion users get neither (transform + its transition both live in
    the no-preference blocks, so nothing moves or animates). */
 @media (prefers-reduced-motion: no-preference) {
-  .site-logo-img { transition: transform 0.15s ease; }
-  .site-logo:focus-visible .site-logo-img { transform: scale(1.03); }
+  .site-logo-mark { transition: transform 0.15s ease; }
+  .site-logo:focus-visible .site-logo-mark { transform: scale(1.03); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .site-logo:hover .site-logo-img { transform: scale(1.03); }
+  .site-logo:hover .site-logo-mark { transform: scale(1.03); }
 }
 .header-cta { display: flex; align-items: center; }
 /* Developer-Zone tab (Dev-namespace pages): a small cream tab hanging from the header
@@ -1247,10 +1254,10 @@ html:not(.client-js) .site-search .search-submit { display: none; }
    (transform + transition both live in the no-preference blocks). */
 @media (prefers-reduced-motion: no-preference) {
   .header-donate .fa-heart { transition: transform 0.12s ease; }
-  .header-donate:focus-visible .fa-heart { transform: scale(1.18); }
+  .header-donate:focus-visible .fa-heart { transform: scale(1.08); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .header-donate:hover .fa-heart { transform: scale(1.18); }
+  .header-donate:hover .fa-heart { transform: scale(1.08); }
 }
 
 /* JS-created search results dropdown */
@@ -1383,7 +1390,7 @@ html:not(.client-js) .site-search .search-submit { display: none; }
 @media (max-width: 959.98px) {
   .site-header-inner { padding: 5px 1rem; gap: 0.3rem 0.5rem; }
   .site-logo { font-size: 17px; gap: 0.3rem; }
-  .site-logo-img { height: 34px; width: 46px; }   /* prod mobile logo box */
+  .site-logo-mark { height: 34px; width: 46px; }   /* prod mobile logo box */
   .site-tm { font-size: 0.85rem; margin-left: 0; }   /* keep the trademark mark, compact, on mobile */
   /* hamburger stays top-LEFT like prod (order -1), so it never wraps below the wide CTA */
   .nav-toggle-label { display: inline-flex; align-items: center; margin: 0 0.5rem 0 0; order: -1; }
@@ -1482,13 +1489,17 @@ html:not(.client-js) .site-search .search-submit { display: none; }
   .header-donate { font-size: 0; }
   .header-donate .fa-heart { font-size: 20px; }
 }
-/* Ultra-narrow: below the width where even the heart-only CTA (word already dropped above)
-   would wrap under the logo, drop the wordmark TEXT -- keeping the shield logo image AND the
-   trademark mark. This reclaims the row space so the whole header stays on one line.
-   font-size:0 hides the bare wordmark text node in .site-logo; the <img> logo and the separate
-   .site-tm element keep their own size. */
+/* Ultra-narrow: drop the LOGO MARK and keep the text wordmark, so the header stays one line AND
+   stays legible when images are blocked (a hardened/Tor default) -- the text is the brand here,
+   never a broken-image box. The .site-tm trademark element keeps its own size. */
 @media (max-width: 374px) {
-  .site-logo { font-size: 0; }
+  .site-logo-mark { display: none; }
+  /* Shrink the wordmark to keep it + the controls one-row at the ~320px common floor (and the
+     390px mobile-gate width). Below ~312px the heart-only CTA wraps to a second row -- accepted
+     graceful degradation: with images blocked the mark is hidden, so the text brand must stay
+     legible, and no legible size keeps the full wordmark + all four controls one-row at sub-300px
+     (Fold) widths. A fixed step only moves the wrap point; it cannot remove it. */
+  .site-logo { font-size: 15px; }
 }
 
 /* ---- content ---- */
@@ -2920,33 +2931,39 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
 }
 /* No-JS reveal floor -- a pure progressive-enhancement fallback, JS-scoped (:root:not(.js))
    so under JS it NEVER applies and initBackToTop owns the control (no competing CSS reveal).
-   Hidden via a COMPOSITED transform (scale(0)), not visibility: transform is GPU-composited,
-   so the scroll-linked reveal runs on the compositor (Lighthouse "avoid non-composited
-   animations" -- visibility and opacity are not compositable; that is the whole point of this
-   floor). TRADE-OFF vs the old visibility:hidden: scale(0) collapses the control to zero area
-   (no mouse hit target, no faint/partial state) but, unlike visibility:hidden, it does NOT
-   remove the control from sequential focus order -- so a keyboard user can Tab to the hidden
-   "back to top" and the :focus rule reveals it (the visible-on-focus pattern; WCAG
-   focus-visible, harmless to reach early). Removing it from the tab order too would need
-   visibility/display, which cannot be composited -- the reason this floor existed as a
-   non-composited animation in the first place. It stays in the a11y tree. The @supports guard
-   is REQUIRED: without scroll timelines the animation binds to the time timeline and would
-   stick the button scaled to 0 -- so unsupported browsers fall through to the visible base. */
+   Revealed by a scroll-linked fade + rise: opacity and transform are the two GPU-composited
+   properties, so the animation runs on the compositor (Lighthouse "avoid non-composited
+   animations"). pointer-events carries the hit target -- none while hidden (near-0 opacity
+   alone stays hit-testable), auto once revealed -- so the control can stay in the layout and
+   a11y tree and in sequential focus order: a keyboard user can Tab to the hidden "back to top"
+   and the :focus rule reveals it (visible-on-focus; WCAG focus-visible, harmless to reach
+   early). The @supports guard is REQUIRED: without scroll timelines the animation would bind to
+   the time timeline and stick the button hidden -- unsupported browsers fall through to the
+   visible base. */
 @supports (animation-timeline: scroll()) {
   :root:not(.js) .back-to-top {
-    transform: scale(0);
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+    pointer-events: none;
     animation: back-to-top-reveal linear both;
     animation-timeline: scroll(root);
     animation-range: 380px 400px;
   }
-  /* Keep a focused control visible regardless of scroll (parity with the JS focus-guard):
-     a scaled-to-0 control mid-focus would hide its focus indicator. */
-  :root:not(.js) .back-to-top:focus { animation: none; transform: none; }
+  /* Keep a focused control fully revealed regardless of scroll (parity with the JS focus-guard):
+     a hidden control mid-focus would drop its focus indicator and its click target. */
+  :root:not(.js) .back-to-top:focus { animation: none; opacity: 1; transform: none; pointer-events: auto; }
   @keyframes back-to-top-reveal {
-    from { transform: scale(0); }
-    to { transform: scale(1); }
+    /* pointer-events flips to auto at the very START of the reveal, not the default discrete
+       midpoint (50% progress): at the midpoint the button is already painted and fading in
+       (opacity up to 0.5 over 380-390px) yet still not the hit target, so a click would fall
+       THROUGH to content beneath it. Flipping on the first keyframe step makes it clickable as
+       soon as it begins to appear; it is non-interactive only while fully hidden (the `from`
+       fill, pre-380px). */
+    from { opacity: 0; transform: translateY(8px) scale(0.92); pointer-events: none; }
+    1% { pointer-events: auto; }
+    to { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
   }
-  /* Reduced motion: reveal instantly at the range START (collapsed range), with no scale-up
+  /* Reduced motion: reveal instantly at the range START (collapsed range), with no fade/rise
      motion, and at the SAME threshold as the animated path (not the range end). */
   @media (prefers-reduced-motion: reduce) {
     :root:not(.js) .back-to-top { animation-range: 380px 380px; }
@@ -3043,10 +3060,10 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
      full-colour brand icons here; our FA brand glyphs are monochrome, so paint the badge). */
   background: var(--brand, var(--surface)); color: #fff; line-height: 1;
   box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 .footer-social-icons .icon-link:hover {
-  transform: scale(1.15); filter: brightness(1.12); text-decoration: none;
+  transform: scale(1.08); filter: brightness(1.1); text-decoration: none;
 }
 .footer-sponsor-head { margin: 0.9rem 0 0.3rem; font-weight: bold; color: var(--fg); }
 .footer-sponsor { margin: 0.3rem 0 0; font-size: 0.85rem; color: var(--muted); }
@@ -3910,7 +3927,7 @@ sup.reference:target {
 /* Close (x), top-right: native popovertargetaction=hide (no JS). */
 /* info/antispam popover close: a circular .popover-close floated to the top-right; the note text
    wraps to its left (the popover is small, so a reserved header row would waste its width). */
-.info-close { float: right; margin: 0 0 0.3rem 0.5rem; }
+.info-close { float: inline-end; margin-block: 0 0.3rem; margin-inline: 0.5rem 0; }
 .info-close:hover { color: #333; }
 /* Positioned by app.js initPopoverTether: on `toggle` it tethers the note under its (i) icon
    (CSSOM top/left, flipped + viewport-clamped) -- cross-browser, replacing the Chromium-only CSS
@@ -3918,20 +3935,33 @@ sup.reference:target {
 /* No underline on links inside the comparison (VPN) table -- prod parity; the feature + tooltip
    links read as plain text. Scoped higher than `.wiki-content p a` (style.css:234) so it wins. */
 .wiki-content .comparison-table a, .wiki-content .comparison-table a:hover { text-decoration: none; }
-/* comparison Yes/No cells (green check / red cross). Unscoped: pandoc drops the
-   wikitable's own class, so these are keyed on the inline span classes that survive. */
-/* verdict cells are now colored circle images (True/False/5050.png); keep these for any
-   legacy text use, and size the icons. */
+/* Comparison Yes/No/partial verdict cells. Unscoped: pandoc drops the wikitable's own class, so
+   these key on the inline span classes that survive. The mark is CSS-DRAWN on the span (report #1):
+   NOT an <img> (clipped its alt to "Y"/"N" when images blocked), NOT a webfont glyph (renders
+   nothing on font-fail -- and the icon is the cell's SOLE content, so the whole column would blank),
+   NOT inline <svg> (pandoc's mediawiki reader strips it). Nothing to load or fail; it scales with
+   the user's font (em) and takes colour from the class via currentColor. */
 .cmp-yes { color: #157f15; font-weight: 600; white-space: nowrap; }
 .cmp-no { color: #c0392b; font-weight: 600; white-space: nowrap; }
-.cmp-icon { display: inline-block; contain: size; overflow: hidden; height: 30px; width: auto; vertical-align: middle; }  /* contain:size + overflow:hidden -> zero-CLS, see .explainer-check */
+.cmp-partial { color: #8a6400; font-weight: 600; white-space: nowrap; }
+.cmp-icon { display: inline-flex; align-items: center; justify-content: center; position: relative; width: 1.4em; height: 1.4em; vertical-align: middle; }
+/* check: the short+long arms are the right+bottom borders of a box, rotated 45deg */
+.cmp-yes::before { content: ""; width: 0.42em; height: 0.78em; border: solid currentColor; border-width: 0 0.17em 0.17em 0; transform: translateY(-0.09em) rotate(45deg); }
+/* cross: two bars crossing, absolute + centred within the relative .cmp-icon */
+.cmp-no::before, .cmp-no::after { content: ""; position: absolute; top: 50%; left: 50%; width: 0.95em; height: 0.17em; border-radius: 0.1em; background: currentColor; }
+.cmp-no::before { transform: translate(-50%, -50%) rotate(45deg); }
+.cmp-no::after { transform: translate(-50%, -50%) rotate(-45deg); }
+/* partial: a ring with the inline-start half filled (half-full = partial support) */
+.cmp-partial::before { content: ""; width: 0.86em; height: 0.86em; border: 0.13em solid currentColor; border-radius: 50%; background: linear-gradient(to right, currentColor 0 50%, transparent 50% 100%); }
 /* dark mode: the darker light-mode green/red fail WCAG AA contrast on the dark cell bg
    (and the old #1a8a1a green was already ~4.48:1 on white, under AA) -- lighten for dark. */
 :root[data-theme="dark"] .cmp-yes { color: #5cc95c; }
 :root[data-theme="dark"] .cmp-no { color: #ff6b5e; }
+:root[data-theme="dark"] .cmp-partial { color: #f0c040; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .cmp-yes { color: #5cc95c; }
   :root:not([data-theme="light"]) .cmp-no { color: #ff6b5e; }
+  :root:not([data-theme="light"]) .cmp-partial { color: #f0c040; }
 }
 /* VPN comparison card (prod .section-competition table): borderless, centered,
    3px cell gaps; the Whonix (2nd) column gets a pale fill + a rounded blue frame
@@ -3966,12 +3996,20 @@ sup.reference:target {
   padding: 12px 20px;
   text-align: center;
   vertical-align: middle;
-  font-size: 19px;
+  /* rem (not px) so the comparison cells honour the browser default-font setting -- fixed px scales
+     under page zoom but NOT text-only zoom, failing WCAG 1.4.4 resize-text at 200% font (report #4).
+     1.1875rem == the prior 19px, so no change at the default font size. */
+  font-size: 1.1875rem;
   font-weight: 400;
   border: 1px solid transparent;
   background: #fff;
   color: #202122;
 }
+/* Feature-label column (first): a long label -- "CPU Architecture", or a long localized compound
+   like the German "CPU-Architektur-Unterstuetzung" -- must hyphenate / break at sensible points on
+   narrow phones instead of chopping mid-word (report #3). */
+.comparison-table th:first-child,
+.comparison-table td:first-child { overflow-wrap: break-word; hyphens: auto; }
 /* Fluid band below the 820px max-width: the table scales with the viewport, so the desktop 25%
    compared columns shrink too narrow for the "Kicksecure" header and the CTA button (they would
    spill into the Debian column). Widen the compared columns, tighten cell padding, and let the
@@ -3989,7 +4027,7 @@ sup.reference:target {
 }
 @media (max-width: 480px) {
   .comparison-table th,
-  .comparison-table td { padding: 8px 6px; font-size: 15px; }
+  .comparison-table td { padding: 8px 6px; font-size: 0.9375rem; }  /* rem (==15px); scales with the user font (WCAG 1.4.4) */
   /* On phones give the compared columns a bit more width still, so the CTA button holds
      "Kicksecure" whole at common phone widths (360px+); the auto label column wraps fine. */
   .comparison-table th:nth-child(2),
@@ -4102,7 +4140,7 @@ sup.reference:target {
 /* Definite HEIGHT (not max-height) so an SVG logo with no intrinsic width (The Guardian / The
    Intercept) gets a sizing basis and scales by its viewBox ratio instead of collapsing to 0 in the
    flex column; raster logos scale to the same height, giving a uniform logo row. */
-.endorsement-logo { display: inline-block; contain: size; overflow: hidden; height: 48px; width: auto; max-width: 90%; object-fit: contain; }  /* contain:size + overflow:hidden -> zero-CLS, see .explainer-check */
+.endorsement-logo { display: inline-block; contain: size; overflow: hidden; height: 48px; width: auto; max-width: 90%; object-fit: contain; }  /* contain:size + overflow:hidden -> zero-CLS, see the zero-CLS note */
 .endorsement-name { font-weight: 600; color: var(--fg); font-size: 1.05rem; }
 .endorsement-text { margin: 0; font-style: italic; color: var(--fg); line-height: 1.45; }
 /* the quote inherits the card text colour (not --link blue) so the italic pull-quote reads as a
@@ -4154,10 +4192,10 @@ sup.reference:target {
   line-height: 1.9;
 }
 .explainer p { margin: 0; }
-/* Zero-CLS for fixed-box content icons (explainer-check / cmp-icon / link-icon / ia-archive-icon /
-   endorsement-logo). Chromium sizes a BROKEN <img> from its alt text (or a ~16px placeholder),
-   IGNORING its width/height attrs AND CSS width/height -- so a missing / blocked / mid-reencode
-   image grows its box and reflows neighbours. Two independent effects, two fixes:
+/* Zero-CLS for fixed-box content IMAGE icons (link-icon / ia-archive-icon / endorsement-logo).
+   Chromium sizes a BROKEN <img> from its alt text (or a ~16px placeholder), IGNORING its
+   width/height attrs AND CSS width/height -- so a missing / blocked / mid-reencode image grows its
+   box and reflows neighbours. Two independent effects, two fixes:
      - contain: size   -> the BOX ignores the replaced content and sizes purely from CSS/attrs
                           (the width/height attrs give an aspect-ratio, so a fixed height + auto
                           width still resolves to the loaded width). Needs a non-inline display.
@@ -4165,8 +4203,15 @@ sup.reference:target {
                           contain:size (reported box stays put, but a LONG alt that wraps pushes the
                           following content down); clipping it to the box stops that.
    Proven loaded-box == blocked-box, long alt included, by tools/check-img-blocked-shift.py
-   (geometry diff, images route-aborted). */
-.explainer-check { display: inline-block; contain: size; overflow: hidden; vertical-align: middle; margin-right: 0.35rem; position: relative; top: -1px; }
+   (geometry diff, images route-aborted). (.cmp-icon and .explainer-check were in this family too;
+   report #1 made them CSS-drawn marks -- no replaced content to break or reflow -- so they left it.) */
+/* Homepage hero check -> a CSS-DRAWN check (report #1): no image/webfont/svg to fail, legible with
+   images blocked, scales with font (em); decorative (the item link text carries the meaning). Same
+   check geometry as .cmp-yes; color + dark variant tokenized below. */
+.explainer-check { display: inline-flex; align-items: center; justify-content: center; width: 1.1em; height: 1.1em; color: #157f15; vertical-align: middle; margin-right: 0.35rem; position: relative; top: -1px; }
+.explainer-check::before { content: ""; width: 0.34em; height: 0.62em; border: solid currentColor; border-width: 0 0.15em 0.15em 0; transform: translateY(-0.07em) rotate(45deg); }
+:root[data-theme="dark"] .explainer-check { color: #5cc95c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .explainer-check { color: #5cc95c; } }
 /* Homepage: section headings are centered (prod), unlike article headings. Scoped to .page-home
    (the Whonix/Kicksecure homepage body class) so article headings stay left-aligned. */
 .page-home .wiki-content h2 { text-align: center; }
@@ -4206,6 +4251,22 @@ sup.reference:target {
    -> 4+2, Other(7) -> 4+3. 3-up would orphan Other (3+3+1) and 5-up orphaned VM (5+1 -- the
    reported bug). justify-content:center (set above) centers the short last row. */
 @media (min-width: 768px) { .section-download .col-container > div { width: 22%; } }
+/* Ultra-narrow 1-up: a 2-up tile at 320px is only ~86px wide, narrower than a long arch token
+   like "(POWER9/10)" (~98px at 16px), so it splits mid-token even with overflow-wrap:break-word.
+   Stacking full-width below 400px gives the label the whole row (and bigger tap targets). */
+@media (max-width: 399.98px) { .section-download .col-container > div { width: 100%; margin-inline: 0; } }
+/* Ultra-wide (#11): the dark band is full-bleed (edge-to-edge) but its inner column is capped at
+   960px, stranding the OS cards in the band centre on very wide screens. Widen the DOWNLOAD band's
+   inner column so the card grid fills more of the band -- the cards and the grid's ancestors all
+   live in .inner-wrapper, so widening IT (not the grid alone) is what avoids clipping the wider
+   rows -- while the band stays full-bleed and the short intro text stays capped + centred for
+   readability. Clamped to 100cqw (body.page-home, the container the full-bleed bands already measure
+   against) so the column never exceeds the viewport -> no horizontal scroll. Scoped to
+   .section-download so the other dark bands (explain / upcoming) keep the 960px cap. */
+@media (min-width: 1200px) {
+  .section-download.dark-section > .inner-wrapper { max-width: min(1360px, 100cqw - 6rem); }
+  .section-download.dark-section > .inner-wrapper > p { max-width: 60ch; margin-inline: auto; }
+}
 /* pandoc wraps each card's <a> in a <p>; descendant selectors + a zeroed <p> margin keep
    the card compact regardless of that wrapper. */
 .section-download .col-container > div p { margin: 0; }
@@ -4264,19 +4325,21 @@ html.client-js .section-download .tab-content-controller .tcc-content { padding-
   /* inset the icon from the rounded card edge (a flush icon touching the border looks bad). */
   padding: 12px 10px 8px;
   vertical-align: top;
-  transition: transform 0.3s;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.section-download .col-container > div a:hover { transform: scale(1.1); }
+.section-download .col-container > div a:hover { transform: scale(1.04); box-shadow: 0 6px 16px rgb(0 0 0 / 0.22); }
 .section-download .col-container > div a > span:last-child {
   display: block;
   margin-top: 10px;
   padding-bottom: 6px;
   color: #fff;
   text-align: center;
-  /* let a long platform label (Raspberry Pi (RPi), ppc64el (POWER9/10)) wrap to 2 lines rather
-     than truncate with an ellipsis -- the widened tiles have the room. */
+  /* let a long platform label (Raspberry Pi (RPi), ppc64el (POWER9/10)) wrap at spaces rather
+     than truncate -- break-word, NOT anywhere: anywhere drives this flex item's min-content to
+     ~1ch, so a token like "POWER9/10" splits mid-token ("POWER9/1" + "0"); break-word keeps the
+     longest token whole and breaks one only if it alone overflows the (widened) tile. */
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .section-download .image-wrapper {
   display: block;
@@ -4419,7 +4482,7 @@ body.page-home { container-type: inline-size; }
   display: block;
   overflow: hidden;
   z-index: 5;
-  transition: opacity 0.5s, transform 0.5s;
+  transition: opacity 0.5s, transform 0.2s;
 }
 .overview-image img {
   position: absolute;
@@ -4626,7 +4689,8 @@ body.page-home { container-type: inline-size; }
 /* a {{nowrap}} caption (e.g. the Architecture labels) must not force its tile wider than the
    uniform cell width above -- inside a gallery caption, let it wrap. */
 .gallery .gallerytext .nowrap { white-space: normal; }
-.gallery a:hover img { transform: scale(1.1); }
+.gallery a img { transition: transform 0.2s ease; }
+.gallery a:hover img { transform: scale(1.05); }
 .justify-left { justify-content: left; }
 .justify-center { justify-content: center; }
 .justify-right { justify-content: right; }
@@ -4643,15 +4707,31 @@ body.page-home { container-type: inline-size; }
 }
 .gallery.thumb-gallery-style .thumb img { max-height: 5.5rem; width: auto; border: none; }
 .gallery.thumb-gallery-style .gallerybox {
-  position: relative; width: auto; max-width: none; box-sizing: border-box;
+  /* Own stacking context so the z-index:-1 ::after shadow renders regardless of the hover
+     transform -- reduced motion removes that transform, and without a context the pseudo would
+     sink behind an opaque ancestor and the shadow would vanish. */
+  position: relative; isolation: isolate;
+  width: auto; max-width: none; box-sizing: border-box;
   justify-content: flex-start; gap: 0.55rem;
   border: 1px solid var(--border-soft); background-color: var(--surface);
-  border-radius: 8px; box-shadow: none; padding: 0.9rem 0.8rem;
-  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+  border-radius: 8px; padding: 0.9rem 0.8rem;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+/* Hover lift shadow on a pseudo-element faded via opacity (a compositor op) instead of
+   animating box-shadow on the card (box-shadow repaints its region every frame of the
+   transition). The pseudo sits behind the opaque card (z-index:-1) so only its outer spread
+   shows, inherits the card radius, and is inert to pointer input. It is a desktop-hover paint
+   win; on touch a tap triggers sticky :hover, so the reduced-motion + hover:none gates below
+   neutralize this shadow (and the card lift) to avoid a stuck hover state. */
+.gallery.thumb-gallery-style .gallerybox::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.12);
+  opacity: 0; transition: opacity 0.25s ease; pointer-events: none;
 }
 .gallery.thumb-gallery-style .gallerybox:hover {
-  box-shadow: 0 6px 16px rgb(0 0 0 / 0.12); transform: translateY(-3px); border-color: var(--border);
+  transform: translateY(-3px); border-color: var(--border);
 }
+.gallery.thumb-gallery-style .gallerybox:hover::after { opacity: 1; }
 .gallery.thumb-gallery-style.gallery-white .gallerybox { background-color: white; }
 .gallery.thumb-gallery-style .gallerybox > .thumb { margin: 0; }
 .gallery.thumb-gallery-style .gallerytext {
@@ -4805,7 +4885,7 @@ body.page-home { container-type: inline-size; }
 .wiki-content .thumb-gallery.mode-logos .thumbframe img[width][height] {
   /* contain:size keeps a broken/blocked logo at height x aspect (from its width/height attrs)
      instead of its alt-text box, and the parent's overflow:hidden clips the alt -> the img's own
-     rect and its neighbours are stable in every load state (zero CLS, see .explainer-check).
+     rect and its neighbours are stable in every load state (zero CLS, see the zero-CLS note).
      REQUIRES [width][height]: a logo with no height attr (unparseable/no-viewBox SVG -- media.py
      emits no height) has NO attr aspect-ratio, so contain:size + width:auto collapses it to 0
      width. Those keep intrinsic sizing (visible, not slot-stabilised) -- same guard + reason as
@@ -4817,6 +4897,23 @@ body.page-home { container-type: inline-size; }
   /* Anchorless logo (|link=): same 0x0 collapse as the plain gallery, but the logo slot is 4.5rem.
      Specificity (0,4,1) ties the mode-logos descendant img rule above; placed after it to win. */
   height: 4.5rem;
+}
+/* Dark mode: upstream logos keep their brand colours, but a dark/black mark (the GNU line-art, the
+   LXQt "Qt", the OSI wordmark) nearly vanishes on the dark page bg. A light tile behind each logo
+   slot keeps every brand mark legible (report #2). Light mode needs none (the page bg is light). */
+:root[data-theme="dark"] .wiki-content .thumb-gallery.mode-logos .thumbframe > a,
+:root[data-theme="dark"] .wiki-content .thumb-gallery.mode-logos .thumbframe > p > a,
+:root[data-theme="dark"] .wiki-content .thumb-gallery.mode-logos .thumbframe > img,
+:root[data-theme="dark"] .wiki-content .thumb-gallery.mode-logos .thumbframe > p > img {
+  background: #fff; border-radius: 6px; padding: 0.4rem 0.7rem; box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wiki-content .thumb-gallery.mode-logos .thumbframe > a,
+  :root:not([data-theme="light"]) .wiki-content .thumb-gallery.mode-logos .thumbframe > p > a,
+  :root:not([data-theme="light"]) .wiki-content .thumb-gallery.mode-logos .thumbframe > img,
+  :root:not([data-theme="light"]) .wiki-content .thumb-gallery.mode-logos .thumbframe > p > img {
+    background: #fff; border-radius: 6px; padding: 0.4rem 0.7rem; box-sizing: border-box;
+  }
 }
 .wiki-content .thumb-gallery.mode-logos .thumbcaption {
   text-align: center; color: var(--fg-soft); font-size: 0.82rem; padding-top: 0.3rem;
@@ -4835,7 +4932,8 @@ body.page-home { container-type: inline-size; }
    full-width hairline rule, plus bold weight; inactive = --muted, normal weight. app.js keeps
    role=tablist/tab + roving tabindex; styling keys off the server/app.js `.active` class (no inline
    JS/CSS -> strict-CSP safe). A wide tab set WRAPS to rows -- every tab stays on-screen
-   (discoverability), nothing scrolls off. --- */
+   (discoverability), nothing scrolls off (the download switcher is the one exception: it
+   overrides to one-row horizontal scroll -- 7A, below). --- */
 /* A WIDE set -- the in-article OS-chooser AND the special-page .mn-special bar -- WRAPS to rows,
    so every tab stays on-screen and the page body never overflows sideways. NO horizontal scroll
    and NO max-content width (either would push the last tab -- the Linux tab -- off-screen). The
@@ -4910,6 +5008,36 @@ html.client-js .tab-content-controller .tcc-title {
 @media (max-width: 420px) {
   .mininav.mn-switcher li > :not(span, img) { font-size: 0.88rem; padding: 0.45rem 0.6rem; }
 }
+
+/* --- #7A (operator pick): the DOWNLOAD tab switcher stays ONE row and scrolls horizontally
+   when its labels exceed the width (long i18n labels, 200% font), instead of wrapping to rows.
+   Keeps the tab/ARIA semantics + roving tabindex -- focusing an off-screen tab scrolls it into
+   view, so every tab stays reachable with no reflow. Scoped to .section-download so the
+   in-article OS-chooser and the special-page .mn-special bar keep wrapping. Thin scrollbar
+   tinted for the dark band. --- */
+.section-download .mininav.mn-switcher > ul {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+}
+.section-download .mininav.mn-switcher > ul > li { flex: 0 0 auto; }
+/* each label stays on one line (and scrolls) rather than wrapping inside the pill as the shared
+   rule does -- a scroll strip reads as tabs only if each tab keeps its own width. */
+.section-download .mininav.mn-switcher li > :not(span, img) { white-space: nowrap; max-width: none; }
+.section-download .mininav.mn-switcher > ul::-webkit-scrollbar { height: 5px; }
+.section-download .mininav.mn-switcher > ul::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.4); border-radius: 3px;
+}
+
+/* --- #12A (operator pick): the server-rendered tab pills are redundant without JS -- every
+   .tcc-section renders stacked with its VISIBLE .tcc-title (the sr-only title rule is itself
+   client-js-gated), so the pill bar adds nothing and misleadingly reads as tabs. Hide it by
+   default; theme-init.js adds html.client-js PRE-PAINT and reveals the real interactive switcher
+   (layout final at first paint -> no CLS). Scoped to .tab-content-controller so the special-page
+   cross-link bar (.mn-special, a genuine nav rendered outside any controller) is never hidden. --- */
+.tab-content-controller > .mininav.mn-switcher { display: none; }
+html.client-js .tab-content-controller > .mininav.mn-switcher { display: block; }
+
+
 
 /* --- end-of-article page metadata (categories + last-updated) --- */
 /* ONE flush-left meta unit under the article: Categories + the "Last updated" line share the
@@ -5045,7 +5173,7 @@ html.client-js .tab-content-controller .tcc-title {
   padding: 9px 15px; font-size: 17px; text-decoration: none;   /* prod Mininav.css chip metrics */
   border-bottom: 4px solid var(--bg);
   white-space: nowrap;   /* prod keeps each chip single-line so they pack 2-per-row */
-  transition: background-color 0.3s, border-bottom-color 0.3s;
+  transition: background-color 0.15s, border-bottom-color 0.15s;
 }
 .mininav:not(.mn-switcher) li a:hover,
 .mininav:not(.mn-switcher) li a.selflink,
@@ -5363,8 +5491,9 @@ html.stage-active body { padding-bottom: 4.5rem; }
 .donor-card .logo span.external-link-symbol img {
   position: absolute; top: 3px; right: 3px; width: 25px; height: 24px; background: #333;
   border-radius: 100px; padding: 5px 0 6px; filter: brightness(3); object-fit: contain;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
-.donor-card .logo span.external-link-symbol img:hover { transform: scale(1.2); filter: brightness(2) contrast(2); }
+.donor-card .logo span.external-link-symbol img:hover { transform: scale(1.08); filter: brightness(2) contrast(2); }
 .donor-card .tag-donor { text-align: center; font-size: .85em; margin-top: 8px; }
 .donor-card .tag-donor > div {
   display: none; margin: 15px 0 8px; padding: 5px 0;
@@ -5678,7 +5807,7 @@ body.mini-modal-active { overflow: hidden; }
 #fly-in-notification-panel .close-panel,
 .gallery-lightbox .glb-nav {
   cursor: pointer;
-  transition: background 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+  transition: background 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 .popover-close:hover,
 .gallery-lightbox .glb-nav:hover {
@@ -5717,12 +5846,12 @@ body.mini-modal-active { overflow: hidden; }
 .stage-dismiss:active {
   transform: translateY(1px);
 }
-.popover-close:active { transform: scale(0.9); }
+.popover-close:active { transform: scale(0.97); }
 /* Ghost close: a background-deepen press, NEVER a transform. A transform here would replace the
    base centering (translateY(-50%) on the thin bar; none on the EOY card), shifting the button
    out from under the pointer on mousedown so the dismiss click lands on the banner, not the X. */
 .sitenotice-close:active { background: color-mix(in srgb, currentColor 20%, transparent); }
-.gallery-lightbox .glb-nav:active { transform: translateY(-50%) scale(0.9); }
+.gallery-lightbox .glb-nav:active { transform: translateY(-50%) scale(0.97); }
 @media (prefers-reduced-motion: reduce) {
   .cta-button,
   .hero-download-button,
@@ -5755,6 +5884,53 @@ body.mini-modal-active { overflow: hidden; }
   .stage-dismiss:active,
   .popover-close:active { transform: none; }
   .gallery-lightbox .glb-nav:active { transform: translateY(-50%); }
+}
+
+/* Reduced-motion gating for decorative animations the per-feature gates missed (consistency with
+   the logo/heart/button rules, which already gate via no-preference/reduce). Kill the TRANSITION
+   so nothing animates; for the purely-decorative hover zooms also drop the end-state scale
+   (reduced-motion users get no size change). Features whose end state is functional -- the search
+   field opening, the fly-in showing, the expand caret rotating -- keep the transform and only lose
+   the animation. app.js's fly-in dismiss already handles a zeroed transition (it reads
+   transitionDuration and hides synchronously). Placed after the target rules so it wins at equal
+   specificity. */
+@media (prefers-reduced-motion: reduce) {
+  .search-field,
+  .overview-image,
+  .footer-social-icons .icon-link,
+  .section-download .col-container > div a,
+  #fly-in-notification-panel,
+  .payitem.line .qr-button .name::after,
+  .payitem.symbols .qr-button::after,
+  .donor-card .logo span.external-link-symbol img,
+  .gallery a img,
+  .overview-image::after,
+  .gallery.thumb-gallery-style .gallerybox,
+  .gallery.thumb-gallery-style .gallerybox::after { transition: none; }
+  .overview-image:hover,
+  .footer-social-icons .icon-link:hover,
+  .section-download .col-container > div a:hover,
+  .donor-card .logo span.external-link-symbol img:hover,
+  .gallery a:hover img,
+  .gallery.thumb-gallery-style .gallerybox:hover { transform: none; }
+}
+/* Touch devices: a tap triggers :hover and leaves these decorative zooms stuck scaled until the
+   next tap elsewhere. Neutralize the hover transform where the primary input cannot hover (the
+   same guard the logo/heart/tools hovers already use via @media (hover: hover)). After the target
+   rules, so it wins at equal specificity. */
+@media (hover: none) {
+  .overview-image:hover,
+  .footer-social-icons .icon-link:hover,
+  .section-download .col-container > div a:hover,
+  .gallery a:hover img,
+  .donor-card .logo span.external-link-symbol img:hover,
+  .gallery.thumb-gallery-style .gallerybox:hover { transform: none; }
+  /* A tap triggers sticky :hover on touch, so decorative filter/shadow/border hover changes also
+     stay applied until the next tap. Reset each to its resting value. */
+  .gallery.thumb-gallery-style .gallerybox:hover::after { opacity: 0; }
+  .gallery.thumb-gallery-style .gallerybox:hover { border-color: var(--border-soft); }
+  .donor-card .logo span.external-link-symbol img:hover { filter: brightness(3); }
+  .footer-social-icons .icon-link:hover { filter: none; }
 }
 
 /* Hovercards (reference + page previews) -- positioned by app.js via el.style. */

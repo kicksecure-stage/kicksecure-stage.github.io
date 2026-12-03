@@ -10,6 +10,22 @@
     if (document.readyState !== "loading") fn();
     else document.addEventListener("DOMContentLoaded", fn);
   }
+  // Effective writing direction of an element: the nearest ancestor-or-self with a [dir]
+  // attribute, falling back to the root. So a LOCALLY dir-scoped widget (e.g. a dir="rtl" section
+  // inside an otherwise-LTR page) is navigated + anchored by ITS OWN direction, not just the page's.
+  // The [dir] attribute (not getComputedStyle) keeps this deterministic under the jsdom coverage
+  // harness and matches how the wiki sets direction.
+  function isRtl(el) {
+    var node = el.closest("[dir]");
+    return (node ? node.dir : document.documentElement.dir) === "rtl";
+  }
+  // Horizontal arrow nav honours writing direction: in RTL a visual ArrowRight moves to the
+  // PREVIOUS item in reading order (mirrored), so the key-to-index mapping flips. Returns true
+  // when the key means "advance in index order" (next). `el` scopes the direction (above). One
+  // source for every horizontal roving widget (tabs, menubar) and the book-nav pager.
+  function arrowForward(key, el) {
+    return (key === "ArrowRight") !== isRtl(el);
+  }
 
   // Run non-paint-critical setup when the main thread is idle, so wiring the interaction-only
   // widgets does not block during load (cuts Total Blocking Time). requestIdleCallback is in
@@ -400,8 +416,9 @@
             if (tabs[t].getAttribute("aria-selected") === "true") { cur = t; break; }
           }
           var next = cur;
-          if (k === "ArrowRight") next = (cur + 1) % tabs.length;
-          else if (k === "ArrowLeft") next = (cur - 1 + tabs.length) % tabs.length;
+          if (k === "ArrowRight" || k === "ArrowLeft") {
+            next = arrowForward(k, ul) ? (cur + 1) % tabs.length : (cur - 1 + tabs.length) % tabs.length;
+          }
           else if (k === "Home") next = 0;
           else if (k === "End") next = tabs.length - 1;
           activateTab(ctrl, next);
@@ -2496,7 +2513,7 @@
       if (ti >= 0) {
         if (k === "ArrowRight" || k === "ArrowLeft") {
           e.preventDefault(); closeAll();
-          focusTop(k === "ArrowRight" ? (ti + 1) % tops.length : (ti - 1 + tops.length) % tops.length);
+          focusTop(arrowForward(k, nav) ? (ti + 1) % tops.length : (ti - 1 + tops.length) % tops.length);
         } else if (k === "ArrowDown") {
           e.preventDefault(); setOpen(ti, true); var it = subOf(ti); if (it.length) it[0].focus();
         } else if (k === "Home") { e.preventDefault(); focusTop(0); }
@@ -2511,7 +2528,7 @@
       else if (k === "Escape") { e.preventDefault(); setOpen(cs.g, false); focusTop(cs.g); }
       else if (k === "ArrowRight" || k === "ArrowLeft") {
         e.preventDefault(); setOpen(cs.g, false);
-        var n = k === "ArrowRight" ? (cs.g + 1) % tops.length : (cs.g - 1 + tops.length) % tops.length;
+        var n = arrowForward(k, nav) ? (cs.g + 1) % tops.length : (cs.g - 1 + tops.length) % tops.length;
         setOpen(n, true); var it2 = subOf(n); if (it2.length) it2[0].focus(); else focusTop(n);
       } else if (k === "Home") { e.preventDefault(); cs.items[0].focus(); }
       else if (k === "End") { e.preventDefault(); cs.items[cs.items.length - 1].focus(); }
@@ -2538,7 +2555,6 @@
     // and the `if (!dest)` guard below bails. location.assign resolves the relative value.
     var nextHref = nextLink ? nextLink.getAttribute("href") : "";
     var prevHref = prevLink ? prevLink.getAttribute("href") : "";
-    var rtl = document.documentElement.dir === "rtl";
     document.addEventListener("keydown", function (e) {
       // A modifier means the key is the browser's/OS's (Alt+Arrow = back/forward) or a text
       // selection (Shift+Arrow) -- never ours.
@@ -2572,7 +2588,7 @@
       // Left/Right for native scroll -- these are made keyboard-focusable for exactly that.
       var sc = t.closest("[tabindex]");
       if (sc && sc.scrollWidth > sc.clientWidth + 1) return;
-      var dest = (rtl ? (e.key === "ArrowRight") : (e.key === "ArrowLeft")) ? prevHref : nextHref;
+      var dest = arrowForward(e.key, document.documentElement) ? nextHref : prevHref;
       if (!dest) return;                             // no neighbour this direction (chain end)
       // Same-origin only (as the search path does at navSafe/location.assign): never navigate a
       // cross-origin dest, whose Referer would leak the (onion) origin. page.py restricts the
@@ -2653,13 +2669,23 @@
       }
       return null;
     }
-    function place(pop, opener) {
-      // Own the position: override the UA `inset:0; margin:auto` centring AND any stylesheet
-      // transform (the @media phone rule uses translate(-50%,-50%)) so our top/left win outright.
+    // Own the position: override the UA `inset:0; margin:auto` centring AND any stylesheet
+    // transform (the @media phone rule uses translate(-50%,-50%)) so our top/left win outright.
+    // Set ONCE on open, NOT per reposition: these are constant inline writes, and a write here
+    // before place()'s geometry reads (getBoundingClientRect/offsetWidth/offsetHeight) would
+    // force a synchronous layout on EVERY scroll event while the popover is open (write-before-
+    // read thrash). Inline styles persist across close/reopen, so re-running on reopen is a
+    // harmless idempotent no-op.
+    function lockPositioning(pop) {
       pop.style.position = "fixed";
       pop.style.margin = "0";
       pop.style.inset = "auto";
       pop.style.transform = "none";
+    }
+    // READ-then-WRITE only: read the opener rect + viewport + popover box, THEN write top/left.
+    // No layout-invalidating write precedes the reads, so a scroll-driven reposition() does not
+    // thrash layout. The one-time constant pinning lives in lockPositioning (open path).
+    function place(pop, opener) {
       var r = opener.getBoundingClientRect();
       var vw = document.documentElement.clientWidth, vh = window.innerHeight;
       var pw = pop.offsetWidth, ph = pop.offsetHeight;   // measured while OPEN (toggle fires after show)
@@ -2670,7 +2696,11 @@
       } else {
         top = r.bottom + GAP;                            // below the opener
         if (top + ph > vh - MARGIN && r.top - GAP - ph > MARGIN) top = r.top - GAP - ph;  // flip above
-        left = Math.max(MARGIN, Math.min(r.left, vw - pw - MARGIN));
+        // Anchor the popover's inline-START edge to the opener: LTR aligns left edges, RTL aligns
+        // right edges so it extends inline-start-ward (mirrored). r.right is from the rect already
+        // read above -- no extra geometry read, so place() stays read-then-write.
+        var anchor = isRtl(opener) ? (r.right - pw) : r.left;
+        left = Math.max(MARGIN, Math.min(anchor, vw - pw - MARGIN));
         top = Math.max(MARGIN, Math.min(top, vh - ph - MARGIN));
       }
       pop.style.top = top + "px";
@@ -2685,6 +2715,7 @@
       if (e.newState === "open") {
         var opener = openerFor(pop);
         if (!opener) return;                             // no invoker -> leave the native default
+        lockPositioning(pop);                            // one-time constant pin (see above)
         place(pop, opener);
         active = { pop: pop, opener: opener };
         window.addEventListener("scroll", reposition, true);
