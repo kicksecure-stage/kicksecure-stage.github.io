@@ -717,7 +717,6 @@ body.site-whonix .site-header { border-bottom: 1px solid rgb(34 167 223 / 40%); 
    ratio, so it is not squished into the square box the Kicksecure (rectangle) logo uses. */
 body.site-whonix .site-logo-mark {
   width: auto; aspect-ratio: 377 / 500;
-  background-image: url(Whonix-logo-standard.svg);
 }
 /* the bar spans the viewport, but its CONTENT is constrained + centered to the article
    column (prod), so the logo/nav/donate align with the content below instead of the edges. */
@@ -741,10 +740,14 @@ body.site-whonix .site-logo-mark {
 }
 .site-logo:hover { color: var(--link); text-decoration: none; }
 /* Shield logo painted as a background-image on a decorative box (no <img>, so a blocked image
-   leaves no broken-image box); production renders the rectangle SVG in a fixed 44x44 square. */
+   leaves no broken-image box). The brand URL is NOT hardcoded here -- the generator injects a
+   per-site `.site-logo-mark { background-image: url(<SiteConfig.logo basename>) }` at build time
+   (builder.py), so the CONFIG drives the header logo (a new brand or a changed logo URL needs no
+   CSS edit). Kicksecure renders its rectangle SVG in this fixed 44x44 square; Whonix overrides to a
+   portrait aspect-ratio above. */
 .site-logo-mark {
   display: block; height: 44px; width: 44px; flex: none;
-  background: center / contain no-repeat url(Kicksecure-logo-rectangle.svg);
+  background: center / contain no-repeat;
 }
 /* Subtle lift on the logo mark on top of the colour-shift baseline above: pointer hover
    (@media hover:hover, so a touch tap cannot leave it stuck scaled) AND keyboard focus-visible
@@ -974,6 +977,7 @@ body.site-whonix .site-logo-mark {
   :root[data-theme="dark"] .text-yellow, :root:not([data-theme="light"]) .text-yellow { color: #866900 !important; }
   :root[data-theme="dark"] .cmp-yes,     :root:not([data-theme="light"]) .cmp-yes     { color: #157f15 !important; }
   :root[data-theme="dark"] .cmp-no,      :root:not([data-theme="light"]) .cmp-no      { color: #c0392b !important; }
+  :root[data-theme="dark"] .cmp-partial, :root:not([data-theme="light"]) .cmp-partial { color: #806000 !important; }
   :root[data-theme="dark"] .mw-unrendered,
   :root:not([data-theme="light"]) .mw-unrendered {
     color: #b00020 !important; background: #fdecea !important; border-color: #b00020 !important;
@@ -2887,9 +2891,11 @@ details[open] > summary > .mwc-toggle > .mwc-less { display: inline; }
 .widget-headline { padding: 0; }
 
 /* ---- back-to-top floating button ---- */
-/* Static <a href="#top"> (page.py). No-JS floor: on browsers with scroll-driven
-   animations it reveals itself past ~400px (see @supports below); elsewhere it stays
-   always-visible. With JS, app.js fades it (.btt-hidden) for the threshold + idle-hide. */
+/* Static <a href="#top"> (page.py), always visible with NO JS -- no scroll-driven reveal:
+   a no-JS scroll reveal can only toggle the hit target by animating pointer-events, which
+   Blink cannot composite (kUnsupportedCSSProperty), so it would be a non-composited animation
+   on every load. With JS, app.js fades it (.btt-hidden) for the threshold + idle-hide; it is
+   hidden from first paint under html.client-js so a JS page never flashes it. */
 .back-to-top {
   position: fixed;
   right: 20px;
@@ -2924,6 +2930,19 @@ details[open] > summary > .mwc-toggle > .mwc-less { display: inline; }
   :root:not([data-theme="light"]) .back-to-top { background: rgba(255, 255, 255, 0.32); color: #fff; }
   :root:not([data-theme="light"]) .back-to-top:hover { background: rgba(255, 255, 255, 0.48); color: #fff; }
 }
+/* Hidden from FIRST PAINT under the pre-paint html.client-js marker (theme-init.js): composited
+   opacity:0, NO animation -- so a JS page never flashes the control and never runs a non-composited
+   reveal. pointer-events:none (NOT visibility:hidden) removes the invisible control's click target
+   while keeping it in keyboard focus order, so the degraded-state net below can reveal it on focus;
+   the :root.js reveal resets pointer-events so this never leaks a non-clickable state into the
+   shown button. No-JS pages carry neither class and stay always-visible. */
+:root.client-js .back-to-top { opacity: 0; pointer-events: none; }
+/* Degraded-state reachability net: if app.js is blocked or throws AFTER theme-init set client-js
+   (CSP desync, network loss, content-blocker), nothing adds .js to reveal the control; keyboard
+   focus reveals it so it is never stuck hidden AND out of tab order. Mirrors the tab-controller
+   degraded net and the production visible-on-focus pattern; inert once app.js runs (its own
+   .btt-hidden:focus rule then governs the enhanced control). */
+:root.client-js .back-to-top:focus { opacity: 1; pointer-events: auto; }
 /* JS path: initBackToTop toggles .btt-hidden to fade the control in/out (eased opacity,
    matching the production wiki's phased 300ms fade) instead of a binary display snap.
    visibility carries tab-order removal, delayed to the END of the fade-out (0.3s) so the
@@ -2933,7 +2952,7 @@ details[open] > summary > .mwc-toggle > .mwc-less { display: inline; }
    its focus. The initial hide is committed under the base (no-opacity) transition via a
    forced reflow before .btt-anim enables the fade, so load shows no fade-out. (Mirrors the
    journal-maker CSR back-to-top; ported independently -- same behavior, this repo's styling.) */
-:root.js .back-to-top { opacity: 1; visibility: visible; }
+:root.js .back-to-top { opacity: 1; visibility: visible; pointer-events: auto; }
 :root.js .back-to-top.btt-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 :root.js .back-to-top.btt-anim { transition: opacity 0.3s ease, visibility 0s linear 0s, background 0.12s ease; }
 :root.js .back-to-top.btt-anim.btt-hidden { transition: opacity 0.3s ease, visibility 0s linear 0.3s, background 0.12s ease; }
@@ -2941,7 +2960,7 @@ details[open] > summary > .mwc-toggle > .mwc-less { display: inline; }
 @media (prefers-reduced-motion: reduce) {
   :root.js .back-to-top.btt-anim, :root.js .back-to-top.btt-anim.btt-hidden { transition: background 0.12s ease; }
 }
-/* No-JS floor: keep the back-to-top above the fixed bottom banner stack (consent/stage) so
+/* No-JS baseline: keep the back-to-top above the fixed bottom banner stack (consent/stage) so
    they never overlap -- mirrors the body padding reservation. With JS, remeasureBottomStack
    sets the exact offset (and drops it back to 20px once the banners are dismissed). */
 body:has(.bottom-stack .consent-banner) .back-to-top,
@@ -2949,50 +2968,6 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
 @media (max-width: 720px) {
   body:has(.bottom-stack .consent-banner) .back-to-top,
   body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(8rem + 20px); }
-}
-/* No-JS reveal floor -- a pure progressive-enhancement fallback, JS-scoped (:root:not(.js))
-   so under JS it NEVER applies and initBackToTop owns the control (no competing CSS reveal).
-   Revealed by a scroll-linked fade + rise: opacity and transform are the two GPU-composited
-   properties, so the animation runs on the compositor (Lighthouse "avoid non-composited
-   animations"). pointer-events carries the hit target -- none while hidden (near-0 opacity
-   alone stays hit-testable), auto once revealed -- so the control can stay in the layout and
-   a11y tree and in sequential focus order: a keyboard user can Tab to the hidden "back to top"
-   and the :focus rule reveals it (visible-on-focus; WCAG focus-visible, harmless to reach
-   early). The @supports guard is REQUIRED: without scroll timelines the animation would bind to
-   the time timeline and stick the button hidden -- unsupported browsers fall through to the
-   visible base. */
-@supports (animation-timeline: scroll()) {
-  :root:not(.js) .back-to-top {
-    opacity: 0;
-    transform: translateY(8px) scale(0.92);
-    pointer-events: none;
-    animation: back-to-top-reveal linear both;
-    animation-timeline: scroll(root);
-    animation-range: 380px 400px;
-  }
-  /* Keep a focused control fully revealed regardless of scroll (parity with the JS focus-guard):
-     a hidden control mid-focus would drop its focus indicator and its click target. */
-  :root:not(.js) .back-to-top:focus { animation: none; opacity: 1; transform: none; pointer-events: auto; }
-  /* composited-ok: back-to-top-reveal -- the only non-transform/opacity animated property is
-     pointer-events, a hit-testing flag with no paint/layout/composite cost; the fade+rise motion
-     itself runs on opacity/transform (compositor). A waiver in this readable source also clears
-     the minified twin, whose comments the minifier strips. */
-  @keyframes back-to-top-reveal {
-    /* pointer-events flips to auto at the very START of the reveal, not the default discrete
-       midpoint (50% progress): at the midpoint the button is already painted and fading in
-       (opacity up to 0.5 over 380-390px) yet still not the hit target, so a click would fall
-       THROUGH to content beneath it. Flipping on the first keyframe step makes it clickable as
-       soon as it begins to appear; it is non-interactive only while fully hidden (the `from`
-       fill, pre-380px). */
-    from { opacity: 0; transform: translateY(8px) scale(0.92); pointer-events: none; }
-    1% { pointer-events: auto; }
-    to { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
-  }
-  /* Reduced motion: reveal instantly at the range START (collapsed range), with no fade/rise
-     motion, and at the SAME threshold as the animated path (not the range end). */
-  @media (prefers-reduced-motion: reduce) {
-    :root:not(.js) .back-to-top { animation-range: 380px 380px; }
-  }
 }
 
 /* ---- footer (three columns, production #custom-footer) ---- */
@@ -3988,6 +3963,26 @@ sup.reference:target {
   :root:not([data-theme="light"]) .cmp-no { color: #ff6b5e; }
   :root:not([data-theme="light"]) .cmp-partial { color: #f0c040; }
 }
+/* Forced Colors Mode AND default browser printing drop background-color and background-image, so
+   the CSS-drawn .cmp-no cross (currentColor bars = background) and the .cmp-partial half-fill
+   (currentColor gradient = background-image) VANISH -- and the mark is the cell's ONLY content, so
+   the verdict is lost (verified headless Chromium: FCM forced the bars to Canvas and dropped the
+   gradient; print with backgrounds off rendered neither; only the border-drawn .cmp-yes survived).
+   In those two modes drop the drawn mark and reveal the verdict WORD (already in .sr-only), so all
+   three verdicts stay legible with no reliance on background paint. The revealed word is capped to
+   the cell (max-width:100% on the inline-flex .cmp-icon, min-width:0 on the .sr-only flex item) and
+   breaks mid-word if needed (overflow-wrap:anywhere) -- break-word alone does NOT shrink a single
+   word's min-content, so an auto-width inline-flex box grew to the word and overflowed the next
+   column; anywhere + the width caps keep it inside the fixed-layout column at 200% text. In print
+   the partial word's color is reset to a print-safe value above (dark-mode gold is low-contrast). */
+@media (forced-colors: active), print {
+  .cmp-icon { width: auto; height: auto; max-width: 100%; }
+  .cmp-yes::before, .cmp-no::before, .cmp-no::after, .cmp-partial::before { content: none; }
+  .cmp-icon .sr-only {
+    position: static; width: auto; min-width: 0; height: auto; margin: 0; clip: auto; overflow: visible;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+}
 /* VPN comparison card (prod .section-competition table): borderless, centered,
    3px cell gaps; the Whonix (2nd) column gets a pale fill + a rounded blue frame
    (left/right borders on every cell, a top border+radius on the header cell and a
@@ -4214,6 +4209,12 @@ sup.reference:target {
   width: fit-content;
   max-width: 100%;
   margin: 1.25rem auto;
+  /* Re-anchor the subtree to rem: body sets a fixed `font: 16px`, so without this the explainer
+     text AND the em-sized .explainer-check inherit that fixed px and ignore the user's browser
+     default-font preference (WCAG 1.4.4; verified: .explainer-check stayed 17.6px at a 24px root).
+     1rem == 16px at the default so nothing changes visually there, but it now scales with the user
+     font. (The comparison cells use rem for the same reason; .cmp-icon already scales off them.) */
+  font-size: 1rem;
   line-height: 1.9;
 }
 .explainer p { margin: 0; }
@@ -4925,19 +4926,22 @@ body.page-home { container-type: inline-size; }
 }
 /* Dark mode: upstream logos keep their brand colours, but a dark/black mark (the GNU line-art, the
    LXQt "Qt", the OSI wordmark) nearly vanishes on the dark page bg. A light tile behind each logo
-   slot keeps every brand mark legible (report #2). Light mode needs none (the page bg is light). */
+   slot keeps every brand mark legible (report #2). Light mode needs none (the page bg is light).
+   `color` is pinned dark too: a BROKEN/blocked logo renders its alt text, which sits inside the <a>
+   and would otherwise inherit the light-blue dark-mode link colour -- light-on-white on the tile,
+   failing WCAG AA (verified ~2:1). Dark alt text keeps it legible on the white tile. */
 :root[data-theme="dark"] .wiki-content .thumb-gallery.mode-logos .thumbframe > a,
 :root[data-theme="dark"] .wiki-content .thumb-gallery.mode-logos .thumbframe > p > a,
 :root[data-theme="dark"] .wiki-content .thumb-gallery.mode-logos .thumbframe > img,
 :root[data-theme="dark"] .wiki-content .thumb-gallery.mode-logos .thumbframe > p > img {
-  background: #fff; border-radius: 6px; padding: 0.4rem 0.7rem; box-sizing: border-box;
+  background: #fff; color: #1b1d1f; border-radius: 6px; padding: 0.4rem 0.7rem; box-sizing: border-box;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .wiki-content .thumb-gallery.mode-logos .thumbframe > a,
   :root:not([data-theme="light"]) .wiki-content .thumb-gallery.mode-logos .thumbframe > p > a,
   :root:not([data-theme="light"]) .wiki-content .thumb-gallery.mode-logos .thumbframe > img,
   :root:not([data-theme="light"]) .wiki-content .thumb-gallery.mode-logos .thumbframe > p > img {
-    background: #fff; border-radius: 6px; padding: 0.4rem 0.7rem; box-sizing: border-box;
+    background: #fff; color: #1b1d1f; border-radius: 6px; padding: 0.4rem 0.7rem; box-sizing: border-box;
   }
 }
 .wiki-content .thumb-gallery.mode-logos .thumbcaption {
@@ -6014,3 +6018,5 @@ body.mini-modal-active { overflow: hidden; }
     color: #ff6b6b; background: #3a1414; border-color: #ff6b6b;
   }
 }
+
+.site-logo-mark { background-image: url(Kicksecure-logo-rectangle.svg); }

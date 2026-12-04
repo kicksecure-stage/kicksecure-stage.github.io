@@ -10,14 +10,13 @@
     if (document.readyState !== "loading") fn();
     else document.addEventListener("DOMContentLoaded", fn);
   }
-  // Effective writing direction of an element: the nearest ancestor-or-self with a [dir]
-  // attribute, falling back to the root. So a LOCALLY dir-scoped widget (e.g. a dir="rtl" section
-  // inside an otherwise-LTR page) is navigated + anchored by ITS OWN direction, not just the page's.
-  // The [dir] attribute (not getComputedStyle) keeps this deterministic under the jsdom coverage
-  // harness and matches how the wiki sets direction.
+  // Effective writing direction of an element, from the browser's RESOLVED CSS `direction`. So a
+  // LOCALLY dir-scoped widget (a dir="rtl" section inside an otherwise-LTR page) is navigated +
+  // anchored by ITS OWN direction, not just the page's. getComputedStyle is authoritative: it
+  // honours inheritance and dir="auto" (resolved by content), and ignores an empty/invalid [dir]
+  // (which HTML drops) -- all cases a raw closest("[dir]") + node.dir misreads as LTR.
   function isRtl(el) {
-    var node = el.closest("[dir]");
-    return (node ? node.dir : document.documentElement.dir) === "rtl";
+    return getComputedStyle(el).direction === "rtl";
   }
   // Horizontal arrow nav honours writing direction: in RTL a visual ArrowRight moves to the
   // PREVIOUS item in reading order (mirrored), so the key-to-index mapping flips. Returns true
@@ -505,17 +504,18 @@
     });
   }
 
-  // Back-to-top is STATIC HTML (page.py) so it works with no JS (<a href="#top"> + a CSS
-  // scroll-reveal floor). JS enhances production's behavior on that same element: show past
-  // a scroll threshold, auto-hide ~2s after scrolling stops, smooth-scroll (no #top hash) on
-  // click. Shown/hidden via an eased opacity fade (.btt-hidden) mirroring the production wiki
-  // control, not a binary display snap; the CSS floor governs only the no-JS case.
+  // Back-to-top is STATIC HTML (page.py) so it works with no JS: a plain <a href="#top"> that
+  // stays always-visible on a no-JS page. JS enhances production's behavior on that same element:
+  // show past a scroll threshold, auto-hide ~2s after scrolling stops, smooth-scroll (no #top
+  // hash) on click. Shown/hidden via an eased opacity fade (.btt-hidden) mirroring the production
+  // wiki control, not a binary display snap.
   function initBackToTop() {
     var btn = document.querySelector(".back-to-top");
     if (!btn) return;
-    // Mark the document JS-capable so the no-JS reveal floor (:root:not(.js)) steps aside and
-    // this owns the control. Done HERE, not earlier: the floor keeps the button hidden until
-    // JS is ready, so a late idle-callback init never flashes it visible on load.
+    // Take ownership: the button is hidden from first paint by the pre-paint html.client-js CSS
+    // default (:root.client-js .back-to-top), and adding `.js` switches it to the JS-managed state
+    // (:root.js .back-to-top + the .btt-hidden fade below). Done HERE, not earlier, so a late
+    // idle-callback init never flashes the button visible before its fade is armed.
     document.documentElement.classList.add("js");
     // Hide instantly, then enable the fade only AFTER the hidden state has painted, so opacity:0 is
     // committed under the base (no-transition) style -- no load-time fade -- WITHOUT a synchronous
@@ -2588,7 +2588,16 @@
       // Left/Right for native scroll -- these are made keyboard-focusable for exactly that.
       var sc = t.closest("[tabindex]");
       if (sc && sc.scrollWidth > sc.clientWidth + 1) return;
-      var dest = arrowForward(e.key, document.documentElement) ? nextHref : prevHref;
+      // A whole-page turn follows the PAGE reading direction (<body>, which inherits <html dir>),
+      // the way per-language RTL wikis set it. NOT document.documentElement (missed a <body dir>),
+      // NOT the focused element (an incidental dir="rtl"/bdi phrase around the focused link would
+      // flip the turn), and NOT a .wiki-book-index control: the book-nav emits TWO controls
+      // (hoisted firstheading + footer), only one shown per viewport, and the firstheading one is
+      // display:contents (its prev/next are placed by the <main> grid, not the span) -- so no single
+      // control's own direction tracks the visible arrows across viewports, and media-query
+      // visibility is not evaluable in the jsdom coverage harness. <body> is the one coherent,
+      // testable page-level signal.
+      var dest = arrowForward(e.key, document.body) ? nextHref : prevHref;
       if (!dest) return;                             // no neighbour this direction (chain end)
       // Same-origin only (as the search path does at navSafe/location.assign): never navigate a
       // cross-origin dest, whose Referer would leak the (onion) origin. page.py restricts the
