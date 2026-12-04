@@ -2562,17 +2562,20 @@ code:empty { display: none; }
    icon box is exactly one line tall (1lh) so its vertically-centered glyph lands on the first text
    line no matter how the body wraps on a narrow viewport (the self-adjusting replacement for a
    hardcoded top offset). minmax(0,1fr) lets long inline code / URLs wrap instead of overflowing.
-   SCOPED to the glyph case (title has a direct <i>): a custom image= title holds an arbitrary-
-   height <img>, which 1lh would overflow (the base .admonition-title centers it) and whose
-   intrinsic width would collapse the body column -- that case keeps the plain stacked block layout.
-   Typed admonitions (.admonition-note etc.) keep their icon+label header row and are untouched. */
-.admonition-custom:has(> .admonition-title > i) {
+   SCOPED by the EMITTER class .admonition-glyph (parserfunctions.py mbox() case 1), not by a CSS
+   :has() DOM probe. .admonition-glyph marks the pure FA-glyph callout -- an icon-only title that
+   never holds an image. The custom image= case (a plain <img>, OR a hoisted figure/video/player
+   sibling that leaves only a glyph in the title) is a different shape that must stay block-stacked;
+   a :has() guard cannot tell the two apart after hoisting (both end up with an <i>-only title), so
+   the emitter draws the line. Typed admonitions (.admonition-note etc.) keep their icon+label
+   header row and are untouched. */
+.admonition-glyph {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   column-gap: 0.5rem;
 }
-.admonition-custom:has(> .admonition-title > i) > .admonition-title { height: 1lh; margin: 0; }
+.admonition-glyph > .admonition-title { height: 1lh; margin: 0; }
 /* #34: the title's brand-hue LABEL text dips just under WCAG AA 4.5:1 on the component's own 7%
    LIGHT tint (blue 4.17, green 3.02, purple 4.30, amber 4.16, red 4.13). Darken the LABEL to the
    house status-hue set (same treatment as the qualitative .cell-* glyphs), keeping the bright
@@ -2970,6 +2973,10 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
   /* Keep a focused control fully revealed regardless of scroll (parity with the JS focus-guard):
      a hidden control mid-focus would drop its focus indicator and its click target. */
   :root:not(.js) .back-to-top:focus { animation: none; opacity: 1; transform: none; pointer-events: auto; }
+  /* composited-ok: back-to-top-reveal -- the only non-transform/opacity animated property is
+     pointer-events, a hit-testing flag with no paint/layout/composite cost; the fade+rise motion
+     itself runs on opacity/transform (compositor). A waiver in this readable source also clears
+     the minified twin, whose comments the minifier strips. */
   @keyframes back-to-top-reveal {
     /* pointer-events flips to auto at the very START of the reveal, not the default discrete
        midpoint (50% progress): at the midpoint the button is already painted and fading in
