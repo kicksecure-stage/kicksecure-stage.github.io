@@ -1584,15 +1584,18 @@ html:not(.client-js) .site-search .search-submit { display: none; }
 .wiki-content .hvis6 { font-size: 16px; font-weight: 600; }
 /* Section rhythm: the top two VISUAL heading levels get a larger top margin so a new section is
    scannable WITHOUT a divider rule; the shared 0.5em bottom margin (base rule) binds the heading
-   to its content (the asymmetric-spacing technique the rule-free docs systems rely on). UNCONDITIONAL
-   and keyed by VISUAL level so headings that look identical space identically whether or not
-   normalization moved their tag. The page TITLE is untouched (its #firstHeading id rule, higher
-   specificity, pins margin-top: 0). */
-.wiki-content h1, .wiki-content h2,
-.wiki-content .hvis1, .wiki-content .hvis2 { margin-top: 1.8em; }
+   to its content (the asymmetric-spacing technique the rule-free docs systems rely on). Level 1 is
+   the top section on most pages, so level 2 is a SUBSECTION and steps down: 40px / 32px, the usual
+   section / subsection gaps of rule-free docs systems. tools/rhythm-diff.py gates the rendered
+   margins against the same values. UNCONDITIONAL and keyed by VISUAL level so headings that look
+   identical space identically whether or not normalization moved their tag. The page TITLE is
+   untouched (its #firstHeading id rule, higher specificity, pins margin-top: 0). */
+.wiki-content h1, .wiki-content .hvis1 { margin-top: 2.5rem; }
+.wiki-content h2, .wiki-content .hvis2 { margin-top: 2rem; }
 /* Reset for a NORMALIZED deep heading: an authored h3-h6 whose tag was bumped to h1/h2 (to keep
    the outline contiguous) still carries its visual-level class (hvis3-hvis6). The bare h1/h2 rule
-   above would wrongly give such an element 1.8em, so pull deep VISUAL levels back to the base 1.1em.
+   above would wrongly give such an element the section margin, so pull deep VISUAL levels back to
+   the base 1.1em.
    Higher specificity (0,2,0) than the bare-tag rule (0,1,1), and after it in source -- so a
    <h2 class="hvis3"> spaces like its un-normalized visual twin, not like a real h2. */
 .wiki-content .hvis3, .wiki-content .hvis4,
@@ -3251,8 +3254,9 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
   margin: 0 0 0.85em;
 }
 /* Rhythm: title->lead is the title's 25px bottom margin; lead->TOC/first element is 1.5em (on the
-   marker form's following element, and on the synthetic .page-lead block itself). */
-.wiki-content .post-intro-p + * { margin-top: 1.5em; }
+   marker form's following element, and on the synthetic .page-lead block itself). A heading there
+   keeps its section margin; :where() keeps the exclusion out of the specificity. */
+.wiki-content .post-intro-p + :not(:where(h1, h2, h3, h4, h5, h6)) { margin-top: 1.5em; }
 .wiki-content .page-lead { margin: 0 0 1.5em; }
 /* Callout prose rejoins the body measure (#268): an icon callout is a flex row (.info-box.has-icon)
    whose `> * {max-width:100%}` uncaps its DIRECT paragraphs, so warning/note text ran edge-to-edge.
@@ -3431,14 +3435,15 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
 }
 .references, .footnotes { font-size: 0.9rem; color: var(--fg-soft); }
 /* In-text citation marker [N]: a real SUPERSCRIPT (idiomatic -- matches the conventional
-   sup.reference and the <sup> UA default; production ships a tiny raised mark). line-height:0
-   stops the raised mark from growing the line box (the standard sup guard). */
-.reference { font-size: 0.8em; vertical-align: super; line-height: 0; }
+   sup.reference; production ships a tiny raised mark). Raised by a RELATIVE offset, not
+   vertical-align: super: the anchor below is a 24px inline-block, so a super shift lifts that box
+   past the top of the 25.6px line and makes the line ~4px taller (line-height:0 cannot prevent it).
+   A relative offset moves the paint only. */
+.reference { font-size: 0.8em; vertical-align: baseline; position: relative; top: -0.4em; line-height: 0; }
 /* The [N] anchor needs a >=24px tap target (WCAG 2.5.8): axe does not grant the inline exemption
    here (the superscript's collapsed box measures ~20px tall). The anchor is display:inline-block
    with an explicit line-height so its OWN box is >=24px (plain padding on an inline element does
-   NOT extend the measured box). The box fits inside the body line (25.6px) so the line does not
-   grow, and the small raised glyph keeps the superscript look. */
+   NOT extend the measured box). Baseline-aligned, it keeps the line within 1px of a plain 25.6px one. */
 .reference > a { display: inline-block; line-height: 24px; padding: 0 0.2em; }
 /* Footnote back-reference ("jump up" caret): a >=24px tap target (Lighthouse target-size) with
    the caret enlarged to nearly fill it, so the larger hit area is a bigger visible control, not
@@ -3483,7 +3488,7 @@ sup.reference:target {
    refs.py): with no surrounding sentence, WCAG 2.5.8's inline exception does not apply, so the
    tiny 19px-wide markers fail axe target-size. Give each citation link a >=24x24 hit box and a
    clear gap between markers. Inline-prose citations (unmarked) keep their compact superscript. */
-.reference-cluster sup.reference { vertical-align: middle; }
+.reference-cluster sup.reference { vertical-align: middle; top: 0; }
 .reference-cluster sup.reference a {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 24px; min-height: 24px; padding: 0 4px;
