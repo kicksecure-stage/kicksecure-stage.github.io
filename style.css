@@ -824,9 +824,12 @@ body.site-whonix .site-logo-mark {
 }
 .tools-toggle:checked ~ .tools-menu { display: grid; }
 .tools-menu > .share-panel { grid-column: 1 / -1; }
-/* Open supermenu swaps the chevron for an X (FA glyph override on the label's
-   icon); the click toggle is the primary open/close on every device. */
-.tools-toggle:checked ~ .tools-label .fa-chevron-down::before { content: "\f00d"; }
+/* Open supermenu swaps the chevron for an X: the generated icon paints on
+   .fa-chevron-down::before, so override THAT pseudo-element's mask-image. The click toggle is the
+   primary open/close. */
+.tools-toggle:checked ~ .tools-label .fa-chevron-down::before {
+  -webkit-mask-image: url(/icons/content/f00d.webp); mask-image: url(/icons/content/f00d.webp);
+}
 /* Auto-expand on hover/focus (like the nav submenus) ONLY on the desktop tier (>=960px),
    where .tools-menu is the dropdown anchored right below the chevron. Below 960px the menu is
    the fixed full-width panel (the max-width:959.98px block) opened by tap; hover there would
@@ -895,7 +898,8 @@ body.site-whonix .site-logo-mark {
 /* Printable view: strip all chrome, print the article only (the supermenu Print action). */
 @media print {
   .site-header, .site-footer, .bottom-stack, .consent-banner, .stage-banner,
-  #fly-in-notification-panel, .sitenotice, #siteNotice, .back-to-top, .wiki-book-index,
+  #fly-in-notification-panel, .sitenotice, #siteNotice, .sitenotice-region,
+  #sitenotice-dismiss-cb, .back-to-top, .wiki-book-index,
   .heading-actions {   /* edit/share: interactive chrome, noise on paper
                           (also beats the .heading-actions:has(.share-open) keep-alive, so
                           an open share menu never prints over the article) */
@@ -1956,8 +1960,10 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
 /* `/ ""` gives each decorative glyph an EMPTY alternative text, so the QR/caret stay out of
    the coin label's accessible name. */
 .payitem.line .qr-button .name::before {
-  content: "\f029" / ""; font-family: "Font Awesome 6 Free"; font-weight: 900;
-  margin-right: 0.45rem; color: var(--muted); font-size: 1.05em;
+  content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
+  margin-right: 0.45rem; color: var(--muted); font-size: 1.05em; background-color: currentColor;
+  -webkit-mask: center/contain no-repeat; mask: center/contain no-repeat;
+  -webkit-mask-image: url(/icons/content/f029.webp); mask-image: url(/icons/content/f029.webp);
 }
 .payitem.line .qr-button .name::after {
   content: "\25bc" / ""; margin-left: 0.35rem; font-size: 0.7em; color: var(--muted);
@@ -2077,6 +2083,19 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
 .copy-card .desc {
   font-size: 0.72rem; color: var(--muted); line-height: 1.2; margin-top: 3px; overflow-wrap: anywhere;
 }
+/* No-JS copy cards: the logo copy button + value-hiding .viewport are injected by app.js, so
+   without JS a .cs-image shows its RAW value as a direct text child in a 52px overflow:visible box
+   -- the four long wikitext/markdown/phpBB strings then overlap (the Tor-Safest symptom, JS off).
+   Without JS clipboard-copy is impossible anyway, so degrade each card to a readable, selectable,
+   wrapped field (manual copy) stacked in one column: no overlap, and the values stay usable. */
+html:not(.client-js) .copy-cards { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+html:not(.client-js) .copy-card { width: 100%; align-items: stretch; }
+html:not(.client-js) .code-select.cs-image {
+  width: 100%; height: auto; min-height: 0; padding: 4px 8px;
+  justify-content: flex-start; text-align: left; white-space: normal;
+  overflow: hidden; overflow-wrap: anywhere; word-break: break-all; font-size: 0.72rem;
+}
+html:not(.client-js) .copy-card .desc { text-align: left; margin-top: 2px; }
 /* Special:Version build-facts list */
 .version-info { margin: 0.6rem 0; }
 .version-info dt { font-weight: 600; margin-top: 0.5rem; }
@@ -2086,11 +2105,18 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
    light-mode green (#157a33, clears WCAG 1.4.11 3:1) as the qualitative table cells. `/ ""` so
    the glyph announces no alt text -- the dd value word already states the status. */
 .version-info dd.build-status::before {
-  font-family: "Font Awesome 6 Free"; font-weight: 900; font-style: normal;
-  margin-inline-end: 0.4em; text-decoration: none;
+  content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
+  margin-inline-end: 0.4em; background-color: currentColor;
+  -webkit-mask: center/contain no-repeat; mask: center/contain no-repeat;
 }
-.version-info dd.build-status.ok::before  { content: "\f00c" / ""; color: #157a33; } /* check */
-.version-info dd.build-status.bad::before { content: "\f00d" / ""; color: var(--c-red); } /* xmark */
+.version-info dd.build-status.ok::before {  /* check */
+  -webkit-mask-image: url(/icons/content/f00c.webp); mask-image: url(/icons/content/f00c.webp);
+  color: #157a33;
+}
+.version-info dd.build-status.bad::before {  /* xmark */
+  -webkit-mask-image: url(/icons/content/f00d.webp); mask-image: url(/icons/content/f00d.webp);
+  color: var(--c-red);
+}
 @media screen {
   :root[data-theme="dark"] .version-info dd.build-status.ok::before { color: var(--c-green); }
 }
@@ -2228,14 +2254,15 @@ code:empty { display: none; }
    WCAG 1.4.11 non-text contrast). Each `content:` carries `/ ""` so a screen reader announces
    no alt text for the glyph (the cell text already states the status). */
 .wiki-content table:not(.toc):not(.storage-table) :is(td, th):is(.cell-green, .cell-red, .cell-yellow, .cell-blue, .cell-gray) > p:first-child::before {
-  font-family: "Font Awesome 6 Free"; font-weight: 900; font-style: normal;
-  margin-inline-end: 0.4em; color: var(--callout); text-decoration: none;
+  content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
+  margin-inline-end: 0.4em; color: var(--callout); background-color: currentColor;
+  -webkit-mask: center/contain no-repeat; mask: center/contain no-repeat;
 }
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-green  > p:first-child::before { content: "\f00c" / ""; } /* check */
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-red    > p:first-child::before { content: "\f00d" / ""; } /* xmark */
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-yellow > p:first-child::before { content: "\f071" / ""; } /* triangle-exclamation */
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-blue   > p:first-child::before { content: "\f05a" / ""; } /* circle-info */
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-gray   > p:first-child::before { content: "\f068" / ""; } /* minus */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-green  > p:first-child::before { -webkit-mask-image: url(/icons/content/f00c.webp); mask-image: url(/icons/content/f00c.webp); } /* check */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-red    > p:first-child::before { -webkit-mask-image: url(/icons/content/f00d.webp); mask-image: url(/icons/content/f00d.webp); } /* xmark */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-yellow > p:first-child::before { -webkit-mask-image: url(/icons/content/f071.webp); mask-image: url(/icons/content/f071.webp); } /* triangle-exclamation */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-blue   > p:first-child::before { -webkit-mask-image: url(/icons/content/f05a.webp); mask-image: url(/icons/content/f05a.webp); } /* circle-info */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-gray   > p:first-child::before { -webkit-mask-image: url(/icons/content/f068.webp); mask-image: url(/icons/content/f068.webp); } /* minus */
 /* Green/yellow glyphs fail WCAG 1.4.11 (3:1 non-text) on their own light-mode 15% tint
    (green --c-green #1a9e3f 2.76:1, yellow --c-yellow #fff23e 1.07:1). Darken to the sheet's
    own status-glyph hues -- green #157a33 (4.30:1), yellow #444 (8.92:1) -- keeping the bright
@@ -3473,11 +3500,23 @@ sup.reference:target {
    containing block for the share menu's position:fixed mobile overlay and misplace it. */
 .heading-actions {
   display: inline-flex; align-items: center; gap: 0.25rem;
-  margin-inline-start: 0.5rem; vertical-align: middle;
+  vertical-align: middle;
+  /* In flow at the text end, but contributing ZERO inline width (width:0; the icons overflow
+     visibly to the right of the box). So the icons sit on the title's LAST line, right after the
+     last word -- never a phantom line below a wrapped (text-wrap:balance) or block-child heading,
+     so they never overlap the following paragraph -- yet a hidden cluster reserves no inline width,
+     so a CENTERED title stays on the column axis. The text->icon gap is the first child's
+     margin-inline-start (INSIDE the zero-width box, below), so it adds no inline width either. A
+     line-end gutter (below) bounds how far the overflowing icons reach on a WIDE title. */
+  width: 0;
 }
 /* inside the cluster the gap owns the spacing -- drop the per-icon left margins (the footer/
    authored uses of these classes keep their own margins, untouched). */
 .heading-actions .mw-editsection, .heading-actions .share-tooltip { margin-left: 0; }
+/* The text->icon gap lives on the FIRST icon, inside the zero-width cluster box (after the
+   margin-left:0 reset above, so it wins), so it adds no inline width -> no centered-title shift.
+   Logical, so RTL puts the gap on the correct side. */
+.heading-actions > :first-child { margin-inline-start: 0.5rem; }
 /* #163 per-section edit source link (prod mw-editsection): a small muted PENCIL ICON (prod-like,
    not "[edit]" text) at the end of the heading line, beside the share icon. Deep-links to the
    section's source line on GitHub. Themed -> dark-mode safe. */
@@ -3531,36 +3570,45 @@ sup.reference:target {
 }
 .share-tooltip .headline-anchor:hover { color: var(--link); text-decoration: none; }
 /* Section-heading affordances: the edit (pencil) + share icons in ONE .heading-actions flex
-   cluster at the heading's RIGHT edge. NO visible '#' permalink glyph (operator decision: the
-   revealed edit/share suffice, and app.js makes the heading ITSELF the permalink -- a click
-   navigates to its anchor). The cluster is OUT OF FLOW (absolute), so a HIDDEN one reserves NO
-   space and nothing wraps to a second line (issues 1+2); a revealed one adds no height either. The
-   right zone (padding-right, >= the ~55px cluster) is reserved ONLY on a heading that ACTUALLY has
-   the cluster (:has) so a revealed cluster never overlaps a LEFT-aligned heading's text. Only h1-h3
-   content headings get a cluster; h4-h6 and role="heading" widgets / tab labels never do, so they
-   neither reserve (no wasted gutter) nor shift. Themed --muted/--link, so dark mode follows. The
-   reservation is one-sided, so it is DROPPED for the homepage's centered headings below. */
+   cluster parked right AFTER the heading text -- "Title Header Text Here [edit] [share]"
+   (operator: left-aligned next to the title, NOT floated to the right margin). NO visible '#'
+   permalink glyph (the revealed edit/share suffice, and app.js makes the heading ITSELF the
+   permalink -- a click navigates to its anchor). The cluster is OUT OF FLOW (position:absolute,
+   auto offsets -> static position = the text end), so it costs no layout space: it never overlaps
+   the text, never shifts a CENTERED title off the column axis (the title centers alone), and never
+   wraps to an orphan line below a block-child or full-width heading (the heading reserves a small
+   line-end gutter, below, so the out-of-flow cluster stays within the column, not in a scrollbar). The
+   text->cluster gap and the edit->share gap come from .heading-actions' `margin-inline-start` +
+   `gap` (even icon rhythm). Only h1-h3 content headings get a cluster; h4-h6 and role="heading"
+   widgets / tab labels never do. Themed --muted/--link, so dark mode follows. The heading's
+   position:relative is the cluster's containing block. */
 .wiki-content :is(h1, h2, h3, h4, h5, h6) { position: relative; }
-.wiki-content :is(h1, h2, h3, h4, h5, h6):has(> .heading-actions) { padding-right: 3.5rem; }
-/* A CENTERED cluster-bearing heading must DROP the one-sided reservation, else its centered text
-   sits ~28px off the column axis. Two centered contexts drop it: the homepage's forced-center h2
-   sections, and a heading whose IMMEDIATE wrapper centers it -- `.align-center > heading`, which is
-   what {{Align|middle}} and {{#headline|addToClass=align-center}} emit. The level set is all six:
-   _enrich_headings adds the cluster BEFORE level normalization, so a centered content `=== h3 ===`
-   is emitted as an h4 and must still match. `:not(.align-left):not(.align-right)` keeps the gutter
-   for a heading that RE-aligns itself off-center inside a center wrapper, else its revealed cluster
-   overlaps its own right-aligned text. The direct-child `>` is the stated boundary: a heading nested
-   under an INTERMEDIATE wrapper is a grandchild and does NOT match -- correct for a right/left-resolved
-   grandchild (`.align-center > .align-right > h4`, keeps the gutter), and a KNOWN 0-occurrence gap for
-   a centered grandchild (`{{Align|middle|{{#headline}}}}` -> `.align-center > div.mw-heading > h2`),
-   which keeps the gutter and shifts ~28px. Not chased: CSS cannot read resolved text-align, a
-   descendant combinator would re-break the right/left grandchild, and there are 0 real occurrences
-   across both wikis. test_assets pins the `>` so this gap cannot silently widen. Each override carries
-   an extra class, beating the (0,2,1) reserve. */
+/* Reserve a line-end gutter (>= the ~60px cluster) ONLY on a heading that actually has a cluster,
+   so the overflowing icons -- parked right after the text -- can never poke past the column edge
+   into a horizontal scrollbar: a long title wraps before the gutter and the icons sit within it.
+   A SHORT title still shows the icons right after its text (the gutter is just empty space to the
+   line end); the reservation only bounds WIDE titles. Logical `inline-end` = the correct side in
+   both LTR and RTL. Width is `max(4rem, 64px)`: the cluster's two tap boxes are fixed px (~50px)
+   plus rem gaps, so a pure-rem gutter under-reserves for a big h1 (~62px) and at a <16px root
+   font-size; the 64px floor + rem scaling covers both. */
+.wiki-content :is(h1, h2, h3, h4, h5, h6):has(> .heading-actions) { padding-inline-end: max(4rem, 64px); }
+/* A CENTERED cluster-heading mirrors the gutter on the inline-start so the title stays on the
+   column axis (symmetric padding keeps it centered; a one-sided gutter would shift it). Two real
+   centered sources: the homepage section titles (`.page-home h2`), and a `#headline addToClass=
+   align-center`, which emits `<div class="...align-center"><hN>` -- the class is on the WRAPPER and
+   the heading is its DIRECT child. DIRECT child only: text-align:center is inherited, so a DESCENDANT
+   selector would wrongly match a heading re-aligned left/right by an intervening wrapper, list, or
+   table cell; a direct child of .align-center cannot be re-aligned by anything between. `.align-center
+   :not(.align-right)` on the wrapper: `.align-right` is declared later, so a contradictory
+   `align-center align-right` wrapper is actually right-aligned. The heading's own `:not(.align-left)
+   :not(.align-right)` excludes an explicit per-heading realign. The self-class form covers a heading
+   that carries `.align-center` ITSELF -- raw `<hN class="align-center">` survives sanitize (class is a
+   global attr) -- with the same `:not(.align-right)` guard (align-right wins the cascade); it needs no
+   `:not(.align-left)` since `.align-center` wins over `.align-left`. */
 .page-home .wiki-content h2:has(> .heading-actions),
-.wiki-content .align-center > :is(h1, h2, h3, h4, h5, h6):not(.align-left):not(.align-right):has(> .heading-actions) { padding-right: 0; }
-.wiki-content :is(h1, h2, h3, h4, h5, h6) > .heading-actions {
-  position: absolute; right: 0; top: 0; margin: 0;   /* top:0 -> first line; out of flow -> no wrap, no reserved height */
+.wiki-content .align-center:not(.align-right) > :is(h1, h2, h3, h4, h5, h6):not(.align-left):not(.align-right):has(> .heading-actions),
+.wiki-content :is(h1, h2, h3, h4, h5, h6).align-center:not(.align-right):has(> .heading-actions) {
+  padding-inline-start: max(4rem, 64px);
 }
 /* Hidden by default, revealed when the reader signals intent.
    pointer-events:none while hidden so a tap over the (invisible) icon zone falls through to the
@@ -3622,17 +3670,32 @@ sup.reference:target {
 .manually-placed-anchor.mpa-visible::before {
   content: "#"; font-weight: bold; margin-right: 7px;
 }
+/* Inside a heading a visible anchor must stay INLINE: as a display:block child it would force the
+   trailing in-flow .heading-actions cluster onto an orphan line below (and inflate the heading by a
+   blank line even while hidden). Inline keeps the "#id" marker on the title line and the cluster
+   right after the text. Standalone (non-heading) .mpa-visible keeps its block label styling above. */
+.wiki-content :is(h1, h2, h3, h4, h5, h6) .manually-placed-anchor.mpa-visible { display: inline; margin: 0; }
 /* Centered under the button; top:100% + padding-top (not a top offset) so the 0.3rem visual gap
    is INSIDE the hovered wrapper -- no dead zone where the pointer leaves :hover moving button->menu. */
 .share-tooltip .menu-wrapper { display: none; position: absolute; left: 50%;
   top: 100%; transform: translateX(-50%); padding-top: 0.3rem; z-index: 40; }
-/* A HEADING's share tooltip sits at the heading's absolute right edge (.heading-actions is
-   position:absolute; right:0), so the default centered menu (left:50%, translateX(-50%)) runs off
-   the right of the viewport at ~800-1000px widths -- a horizontal scrollbar. Right-align it there,
-   as the <=800px rule below already does for all tooltips. Scoped from 441px up so the <=440px
-   fixed-centered phone menu still wins. */
-@media (min-width: 441px) {
-  .wiki-content .heading-actions .share-tooltip .menu-wrapper { left: auto; right: 0; transform: none; }
+/* A HEADING's share button sits at the title end -- a variable x within the column -- so NO
+   button-anchored (absolute) position is universally safe: left:50% overflows the right edge for a
+   button near the column end, right:0 clips off the left edge for a short heading, and either is
+   clipped inside a .tcc-section (overflow:hidden) tab pane (a common structure on these pages).
+   Anchor the heading menu to the VIEWPORT instead -- a fixed, centered card (the phone treatment)
+   -- so it is always fully on-screen at every width and button position, never clipped by an
+   ancestor. TRADE-OFF: a fixed card is detached from the button, so the pure-:hover reveal path
+   has a dead-zone (moving button->card drops :hover before arrival) and a mouse user with JS off
+   on a browser that does not focus <button> on click (macOS Safari/Firefox) cannot open it. The
+   primary paths are unaffected: a JS click (.share-open) and keyboard :focus-within both hold the
+   card open regardless of pointer, and on Linux browsers a click focuses the button so :focus-within
+   opens it with JS off too. The base centered rule + the <=800px right-align + the <=440px phone
+   rule below still govern the FOOTER share and the authored .is-open demo, which keep their own
+   anchoring. */
+.wiki-content .heading-actions .share-tooltip .menu-wrapper {
+  position: fixed; top: 55px; left: 50%; right: auto; bottom: auto;
+  transform: translateX(-50%); padding-top: 0;
 }
 /* `:focus-within` reveals for keyboard; `:hover` ONLY where a real pointer exists. On TOUCH a tap
    leaves a STICKY :hover on the tapped element and its ancestors, so after tapping the close (x)
@@ -3919,6 +3982,13 @@ sup.reference:target {
   font-size: 11px; line-height: 1;
 }
 .info-tooltip > i::before { content: "i"; }
+/* Any baked FA glyph on this <i> (circle-info, or an alias like info-circle -> same \f05a) emits a
+   .{fam}.fa-{name}::before (0,2,1) rule that paints its glyph + currentColor over this CSS-drawn
+   "i". Reset the paint by FAMILY (not one icon name) at higher specificity (0,2,2), mirroring the
+   breadth of the content:"i" rule above, so every baked mask on the badge is neutralised. */
+.info-tooltip > i:is(.fa-solid, .fa-regular, .fa-brands)::before {
+  -webkit-mask: none; mask: none; background: none; width: auto; height: auto;
+}
 /* NO base `display` on the [popover]: a base display overrides the UA
    `[popover]:not(:popover-open){display:none}`, so every CLOSED note would leak inline and add
    layout width. Layout is applied only when the popover is OPEN. A popover-unaware browser has no
@@ -4435,6 +4505,32 @@ body.page-home { container-type: inline-size; }
   padding: 0 2rem;
   border-bottom: 0;
 }
+/* The `padding: 0 2rem` above (and the `> :not(h2)` rule) beats the generic cluster gutter, leaving
+   only 32px. A single-line dark-band/download heading that fills to the edge would then let its
+   ~60px of overflowing icons poke past the band into a horizontal scrollbar. normalize_heading_levels
+   shifts authored h1/h2/h3 (the enriched levels) DOWN to h2/h3/h4 under the page #firstHeading, so a
+   cluster-bearing direct-child heading here is h2, h3, or h4. Restore the END gutter on all of them
+   (bounds the icons). Only `.page-home h2` is centered, so ONLY h2 also gets the symmetric inline-start
+   gutter; the left-aligned h3/h4 keep the band's 32px start so they stay flush with the body text.
+   Higher specificity + later than the `0 2rem` / `> :not(h2)` resets, so it wins. */
+/* Marker-band (dark OR download) cluster headings reset padding; normalize_heading_levels shifts the
+   enriched authored h1/h2/h3 DOWN to h2/h3/h4, so a cluster heading here is h2/h3/h4. END gutter on every
+   level bounds the overflowing icons (a single-line fill would otherwise grow a horizontal scrollbar). */
+.page-home .cv-section:has(> .section-download) > :is(h2, h3, h4):has(> .heading-actions),
+.page-home .cv-section:has(.cv-darkband) > :is(h2, h3, h4):has(> .heading-actions) { padding-inline-end: max(4rem, 64px); }
+/* Centered h2 (both bands): mirror the gutter on the start so the title stays centered. */
+.page-home .cv-section:has(> .section-download) > h2:has(> .heading-actions),
+.page-home .cv-section:has(.cv-darkband) > h2:has(> .heading-actions) { padding-inline-start: max(4rem, 64px); }
+/* Download non-h2 subsection: the band is full-bleed (no `> :not(h2)` body inset like the dark band below),
+   so a 2rem start keeps the left-aligned title off the full-bleed edge -- matching the dark band's 2rem body
+   inset for cross-band consistency, and smaller than the h2's symmetric gutter so it does not needlessly
+   narrow the line (a wider symmetric start widens the viewport range where a nowrap title orphans the icons).
+   `:where(:has(> .section-download))` keeps this a LOW-specificity (0,3,1) fallback, BELOW every
+   centered-heading rule (self-class (0,4,1); inherited/wrapper (0,6,1)). So a CENTERED download h3/h4 --
+   centered by its own `.align-center`, by an ancestor `.align-center` wrapper, or by inherited text-align --
+   keeps the symmetric start from whichever centered rule applies, and only a genuinely non-centered heading
+   takes this 2rem. No align-class guard to drift out of sync with the centered predicate; specificity decides. */
+.page-home .cv-section:where(:has(> .section-download)) > :is(h3, h4):has(> .heading-actions) { padding-inline-start: 2rem; }
 /* marker-band body: constrain to the content column and keep text/links legible on dark. */
 .page-home .cv-section:has(.cv-darkband) > :not(h2) {
   max-width: 960px;
@@ -5063,6 +5159,14 @@ html.client-js .tab-content-controller .tcc-title {
    tinted for the dark band. --- */
 .section-download .mininav.mn-switcher > ul {
   flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+  /* Center the tab row over the centered card grid + centered band heading (operator: the
+     left-flush pills looked detached from the centered content). `safe center`, not plain
+     `center`: when the labels DO overflow (long i18n strings / 200% font -- the #7A scroll
+     case) safe falls back to flex-start so the first tab stays reachable from scroll-start
+     (plain center would strand the leading tabs in the unscrollable left overflow). When the
+     tabs fit -- the common Hardware/Virtual Machine/Other row -- they center. Download-scoped:
+     the in-article OS-chooser keeps its left-aligned underline-tab idiom. */
+  justify-content: safe center;
   scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
 }
 .section-download .mininav.mn-switcher > ul > li { flex: 0 0 auto; }
@@ -5574,7 +5678,13 @@ html.stage-active body { padding-bottom: 4.5rem; }
    (.mw-ui-progressive), with a ghost close pinned to the right edge. */
 /* Flash-free dismiss: the <head> pre-paint (assets/theme-init.js, external) marks <html> when
    a previously-dismissed banner should stay hidden, so it never paints then vanishes. */
+/* The landmark role + the sr-only checkbox live on the .sitenotice-region wrapper (body-level)
+   or beside #siteNotice (book-nav), so a hide that targets only #siteNotice would leave a phantom
+   empty "Announcement" region and an orphaned checkbox whose label (inside #siteNotice) is hidden
+   (an axe region + label violation). Hide the wrapper AND the checkbox too. */
 html.sitenotice-hidden #siteNotice,
+html.sitenotice-hidden .sitenotice-region,
+html.sitenotice-hidden #sitenotice-dismiss-cb,
 html.legal-ack-hidden .consent-banner { display: none; }
 html.stage-active.stage-notice-hidden .stage-banner { display: none !important; }
 /* No-JS notice: the pre-paint marks <html class="client-js"> when JS is on, so the
@@ -5588,17 +5698,20 @@ html.client-js .show-for-nojs-only { display: none; }
    .wiki-content 28px top margin so the sitenotice->headline gap is not doubled (a page
    WITHOUT a notice keeps the 28px header->content gap, matching production). */
 /* Fire ONLY while the sitenotice is actually VISIBLE (it then supplies the header->content gap).
-   When dismissed -- in-session via [hidden], or on a return visit via the pre-paint
-   html.sitenotice-hidden -- the `+` still matches the still-in-DOM #siteNotice, so without these
-   guards the content margin stayed 0 and the title jammed the sticky header (bug #85). Hidden ->
-   the rule drops out and main.wiki-content keeps its 23px default header->content gap. */
-html:not(.sitenotice-hidden) #siteNotice:not([hidden]) + main.wiki-content { margin-top: 0; }
+   When dismissed -- in-session via the pure-CSS #sitenotice-dismiss-cb:checked (display:none), or
+   on a return visit via the pre-paint html.sitenotice-hidden -- the banner region is still in the
+   DOM, so without this guard the content margin stayed 0 and the title jammed the sticky header
+   (bug #85). The checkbox + #siteNotice live inside the .sitenotice-region landmark wrapper; read
+   the live in-session dismissal through :has() so dismissed -> the rule drops out and
+   main.wiki-content keeps its default header->content gap, matching the return-visit layout. A
+   browser without :has() simply keeps that default gap too (safe direction, never the #85 jam). */
+html:not(.sitenotice-hidden) .sitenotice-region:has(#sitenotice-dismiss-cb:not(:checked) + #siteNotice:not([hidden])) + main.wiki-content { margin-top: 0; }
 /* The page-title box carries a 25px top margin for the no-banner header->title gap; under
    a banner that stacks on the notice's own margin into a wide empty band, so tighten just
    the title's top margin when it directly follows a sitenotice (idiomatic: content starts
    close under the banner, no large gap). */
-#siteNotice + main.wiki-content > #firstHeading,
-#siteNotice + main.wiki-content > .first-heading { margin-top: 0.4rem; }
+.sitenotice-region + main.wiki-content > #firstHeading,
+.sitenotice-region + main.wiki-content > .first-heading { margin-top: 0.4rem; }
 .sitenotice { position: relative; display: inline-block; max-width: 100%; }
 .sitenotice-close {
   /* Ghost dismiss (idiomatic icon-button): a small glyph in a transparent,
@@ -5612,6 +5725,21 @@ html:not(.sitenotice-hidden) #siteNotice:not([hidden]) + main.wiki-content { mar
   transition: opacity 0.12s ease, background 0.12s ease;
 }
 .sitenotice-close:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+/* Pure-CSS dismiss (no-JS friendly): the close <label> checks the sr-only #sitenotice-dismiss-cb
+   (immediately before #siteNotice), hiding the banner for this page view. app.js persists it across
+   pages per data-banner-id. Keyboard focus on the hidden checkbox rings the visible close. */
+#sitenotice-dismiss-cb:checked + #siteNotice { display: none; }
+/* In-session dismiss must also drop the landmark wrapper + the checkbox, else an empty
+   "Announcement" region and a now-label-less checkbox linger (axe region + label). The checkbox
+   hide needs no :has() so it clears the label violation on every browser; the wrapper hide uses
+   :has() (checkbox is INSIDE it) -- a no-:has() browser keeps an empty, content-free region (no
+   violation) with the banner + checkbox already gone. :checked persists under display:none, so
+   both selectors keep matching. */
+.sitenotice-region:has(#sitenotice-dismiss-cb:checked) { display: none; }
+#sitenotice-dismiss-cb:checked { display: none; }
+#sitenotice-dismiss-cb:focus-visible + #siteNotice .sitenotice-close {
+  outline: 2px solid var(--focus, var(--link)); outline-offset: 2px; opacity: 1;
+}
 /* Placement by shape: center-right on the thin default bar (above); top-right CORNER on the
    tall EOY card, where a vertically-centred close would float in the middle of the card.
    The EOY close sits over the promo PHOTO on mobile (stacked columns) but the flat surface on

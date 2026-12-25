@@ -1547,24 +1547,28 @@
     });
   }
 
-  // Top site-notice banner: shown by default (no-JS friendly); dismiss stores the
-  // banner's id in localStorage, so a NEW id re-shows to everyone. TT-safe (hidden
-  // attribute only).
+  // Top site-notice banner: shown by default. Dismiss is now a CSS checkbox-hack (the sr-only
+  // #sitenotice-dismiss-cb + the close label), so it hides with NO JS for this page view (the
+  // fix for JS-disabled Tor "Safest" visitors, who the old JS-only button left stuck with it).
+  // Here JS only reflects the persisted choice into the checkbox on load and persists a toggle
+  // across pages, keyed per data-banner-id so a NEW id re-shows to everyone. TT-safe (reads/sets
+  // checkbox.checked + localStorage).
   function initSitenotice() {
-    var wrap = document.getElementById("siteNotice");
-    if (!wrap) return;
-    var banner = wrap.querySelector(".sitenotice-banner[data-banner-id]");
+    var cb = document.getElementById("sitenotice-dismiss-cb");
+    if (!cb) return;
+    var banner = document.querySelector("#siteNotice .sitenotice-banner[data-banner-id]");
     if (!banner) return;
     var id = banner.getAttribute("data-banner-id") || "";
     var forced = banner.classList.contains("force-show");
     try {
-      // force-show (the fly-in test page's EOY banner) ignores the dismissal
-      if (!forced && localStorage.getItem(LS_SITENOTICE) === id) { wrap.hidden = true; return; }
+      // force-show (the fly-in test page's EOY banner) ignores the stored dismissal
+      if (!forced && localStorage.getItem(LS_SITENOTICE) === id) cb.checked = true;
     } catch (err) {}
-    var btn = wrap.querySelector("[data-sitenotice-dismiss]");
-    if (btn) btn.addEventListener("click", function () {
-      wrap.hidden = true;
-      try { localStorage.setItem(LS_SITENOTICE, id); } catch (err) {}
+    cb.addEventListener("change", function () {
+      try {
+        if (cb.checked) localStorage.setItem(LS_SITENOTICE, id);
+        else localStorage.removeItem(LS_SITENOTICE);
+      } catch (err) {}
     });
   }
 
