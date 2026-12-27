@@ -29,24 +29,32 @@ from urllib.parse import unquote
 
 # The generator quotes attributes with `"`. Quoted values are skipped whole, so a `>` in a title does
 # not end the tag. A link this misses is not lost: left_over_links() reads the page with an HTML
-# parser and fails the deploy.
+# parser and fails the deploy. Excluding `<` keeps the search time linear.
 _LINK = re.compile(
-    r'(<a\b(?:"[^"]*"|[^">])*?\shref="|<meta http-equiv="refresh" content="0; url=)([^"]*)(")',
+    r'(<a\b(?:"[^"]*"|[^"<>])*?\shref="|<meta http-equiv="refresh" content="0; url=)([^"]*)(")',
     re.IGNORECASE)
 _NOT_RELATIVE = re.compile(r"[a-z][a-z0-9+.-]*:|/", re.IGNORECASE)
 # `&#` starts a character reference (`Don&#x27;t.html`), not a fragment.
 _PATH_AND_TAIL = re.compile(r"((?:&#|[^?#])*)(.*)", re.DOTALL)
-# Selects the few pages worth a full HTML parse.
+# Selects the few pages worth a full HTML parse. The dot may be a character reference. The length
+# limit keeps the search time linear; a page name has at most 200 characters.
 _MAYBE_LEFT = re.compile(
-    r"""(?:href|url)\s*=\s*["']?(?![a-z][a-z0-9+.-]*:|//)(?:&#|[^"'>?#])*\.html""", re.IGNORECASE)
+    r"""(?:href|url)\s*=\s*["']?(?![a-z][a-z0-9+.-]*:|//)(?:&#|[^">?#]){0,1000}?(?:\.|&[#\w]+;)html""",
+    re.IGNORECASE)
 _REFRESH_URL = re.compile(r"\s*[\d.]+\s*[;,]\s*url\s*=\s*(.*)", re.IGNORECASE | re.DOTALL)
 
 
 def page_files(root: Path) -> set[str]:
-    """Every .html file below ROOT, as a path relative to it."""
-    return {
-        os.path.relpath(os.path.join(folder, name), root)
-        for folder, _, names in os.walk(root) for name in names if name.endswith(".html")}
+    """Every .html file below ROOT, as a path relative to it. A symlink could lead out of ROOT."""
+    pages = set()
+    for folder, folders, names in os.walk(root):
+        for name in folders + [name for name in names if name.endswith(".html")]:
+            path = os.path.join(folder, name)
+            if os.path.islink(path):
+                raise ValueError(f"{path!a} is a symlink")
+            if name in names:
+                pages.add(os.path.relpath(path, root))
+    return pages
 
 
 def _titles_with_suffix(pages: set[str]) -> set[str]:
@@ -103,7 +111,7 @@ class _Links(HTMLParser):
 
 def left_over_links(text: str, page: str, titles: set[str]) -> list[str]:
     """Internal links of PAGE that still show `.html` on the website."""
-    if ".html" not in text or not _MAYBE_LEFT.search(text):
+    if not _MAYBE_LEFT.search(text):
         return []
     parser = _Links()
     parser.feed(text)
