@@ -16,6 +16,7 @@ from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("pages_transform", _HERE / "pages-transform.py")
+assert _spec is not None and _spec.loader is not None
 pt = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pt)
 
