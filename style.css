@@ -329,7 +329,9 @@ img.media-sized:not(.media-figure)[width][height] { contain: size; }
    overridden to inline-block -- an inline-block baseline descender grew the floated figure ~7px and
    shifted vertical rhythm (post-deploy rhythm-diff gate, kicksecure ARM64/About). Thumbframe imgs
    already reserve their blocked box via `.thumbframe:not(.lead-wide):not(.lead-hero) img[width][height]`,
-   so this generic rule must not touch them. */
+   so this generic rule must not touch them. A caption is ordinary content: the figure rules skip
+   it, so its classless images reserve their box here. */
+.wiki-content .thumbcaption img[width][height]:not([class]),
 .wiki-content img[width][height]:not([class]):not(.thumbframe *) { display: inline-block; overflow: hidden; contain: size; }
 /* Keep a token together across a line wrap (e.g. a project name + its trailing TM/R sup, so
    the mark never orphans onto its own line -- see render/pipeline._bind_trademarks). */
@@ -828,7 +830,7 @@ body.site-whonix .site-logo-mark {
    .fa-chevron-down::before, so override THAT pseudo-element's mask-image. The click toggle is the
    primary open/close. */
 .tools-toggle:checked ~ .tools-label .fa-chevron-down::before {
-  -webkit-mask-image: url(/icons/content/f00d.webp); mask-image: url(/icons/content/f00d.webp);
+  -webkit-mask-image: url(icons/content/f00d.webp); mask-image: url(icons/content/f00d.webp);
 }
 /* Auto-expand on hover/focus (like the nav submenus) ONLY on the desktop tier (>=960px),
    where .tools-menu is the dropdown anchored right below the chevron. Below 960px the menu is
@@ -1966,7 +1968,7 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
   content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
   margin-right: 0.45rem; color: var(--muted); font-size: 1.05em; background-color: currentColor;
   -webkit-mask: center/contain no-repeat; mask: center/contain no-repeat;
-  -webkit-mask-image: url(/icons/content/f029.webp); mask-image: url(/icons/content/f029.webp);
+  -webkit-mask-image: url(icons/content/f029.webp); mask-image: url(icons/content/f029.webp);
 }
 .payitem.line .qr-button .name::after {
   content: "\25bc" / ""; margin-left: 0.35rem; font-size: 0.7em; color: var(--muted);
@@ -2113,11 +2115,11 @@ html:not(.client-js) .copy-card .desc { text-align: left; margin-top: 2px; }
   -webkit-mask: center/contain no-repeat; mask: center/contain no-repeat;
 }
 .version-info dd.build-status.ok::before {  /* check */
-  -webkit-mask-image: url(/icons/content/f00c.webp); mask-image: url(/icons/content/f00c.webp);
+  -webkit-mask-image: url(icons/content/f00c.webp); mask-image: url(icons/content/f00c.webp);
   color: #157a33;
 }
 .version-info dd.build-status.bad::before {  /* xmark */
-  -webkit-mask-image: url(/icons/content/f00d.webp); mask-image: url(/icons/content/f00d.webp);
+  -webkit-mask-image: url(icons/content/f00d.webp); mask-image: url(icons/content/f00d.webp);
   color: var(--c-red);
 }
 @media screen {
@@ -2261,11 +2263,11 @@ code:empty { display: none; }
   margin-inline-end: 0.4em; color: var(--callout); background-color: currentColor;
   -webkit-mask: center/contain no-repeat; mask: center/contain no-repeat;
 }
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-green  > p:first-child::before { -webkit-mask-image: url(/icons/content/f00c.webp); mask-image: url(/icons/content/f00c.webp); } /* check */
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-red    > p:first-child::before { -webkit-mask-image: url(/icons/content/f00d.webp); mask-image: url(/icons/content/f00d.webp); } /* xmark */
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-yellow > p:first-child::before { -webkit-mask-image: url(/icons/content/f071.webp); mask-image: url(/icons/content/f071.webp); } /* triangle-exclamation */
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-blue   > p:first-child::before { -webkit-mask-image: url(/icons/content/f05a.webp); mask-image: url(/icons/content/f05a.webp); } /* circle-info */
-.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-gray   > p:first-child::before { -webkit-mask-image: url(/icons/content/f068.webp); mask-image: url(/icons/content/f068.webp); } /* minus */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-green  > p:first-child::before { -webkit-mask-image: url(icons/content/f00c.webp); mask-image: url(icons/content/f00c.webp); } /* check */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-red    > p:first-child::before { -webkit-mask-image: url(icons/content/f00d.webp); mask-image: url(icons/content/f00d.webp); } /* xmark */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-yellow > p:first-child::before { -webkit-mask-image: url(icons/content/f071.webp); mask-image: url(icons/content/f071.webp); } /* triangle-exclamation */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-blue   > p:first-child::before { -webkit-mask-image: url(icons/content/f05a.webp); mask-image: url(icons/content/f05a.webp); } /* circle-info */
+.wiki-content table:not(.toc):not(.storage-table) :is(td, th).cell-gray   > p:first-child::before { -webkit-mask-image: url(icons/content/f068.webp); mask-image: url(icons/content/f068.webp); } /* minus */
 /* Green/yellow glyphs fail WCAG 1.4.11 (3:1 non-text) on their own light-mode 15% tint
    (green --c-green #1a9e3f 2.76:1, yellow --c-yellow #fff23e 1.07:1). Darken to the sheet's
    own status-glyph hues -- green #157a33 (4.30:1), yellow #444 (8.92:1) -- keeping the bright
@@ -2418,9 +2420,9 @@ code:empty { display: none; }
    chained :not() would make it (0,4,1) and out-specify the donor-card logo's `height:90%!important`
    (.donor-card .logo span.logo-image img, (0,3,2)), collapsing a donor logo in an info-box to 46px. */
 /* Exempt the mininav switcher pills (.mn-switcher icons -- the "stable" brick blew to 46px,
-   defeating the 1.2em pill cap). They are icons with their OWN cap; the 46px blanket is
-   for donor/content logos, not these. */
-.info-box :not(.info-box-icon, .info-box-icon *, .thumbframe, .thumbframe *, .mn-switcher *, .gallery-steps *) > img:not(.ia-archive-icon, .media-sized, .link-icon) { height: 46px !important; width: auto !important; max-width: 100%; }
+   defeating the 1.2em pill cap). They, like the .video-link chip's icons,
+   have their OWN size; the 46px blanket is for donor/content logos, not these. */
+.info-box :not(.info-box-icon, .info-box-icon *, .thumbframe, .thumbframe *, .mn-switcher *, .gallery-steps *, .video-link *) > img:not(.ia-archive-icon, .media-sized, .link-icon) { height: 46px !important; width: auto !important; max-width: 100%; }
 
 /* File: page main image is a link to its full-resolution media. Idiomatic "enlarges"
    affordance (the standard media-viewer zoom-in cursor), reinforced by a light CSS-only
@@ -3351,11 +3353,14 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
 .wiki-content .thumbframe.lead-hero { float: none; clear: both; width: 100%; max-width: 100%; margin: 0 0 1.2em; }
 /* Height cap so a tall/large source does not fill the viewport and push the title + intro below
    the fold. Non-cropping: width+height stay auto, so the image scales to fit the box preserving
-   aspect ratio (a wide source centers with side gaps rather than being cut). Tune the cap here. */
-.wiki-content .thumbframe.lead-wide img,
-.wiki-content .thumbframe.lead-hero img { width: auto; height: auto; max-height: 24rem; }
+   aspect ratio (a wide source centers with side gaps rather than being cut). Tune the cap here.
+   Every figure-image rule skips the caption, which is ordinary content: figure sizing would
+   collapse its icons to 0x0 or let a blocked one grow to its alt text.
+   :where() adds no specificity, so the gallery rules below still win their ties. */
+.wiki-content .thumbframe.lead-wide img:where(:not(.thumbcaption *)),
+.wiki-content .thumbframe.lead-hero img:where(:not(.thumbcaption *)) { width: auto; height: auto; max-height: 24rem; }
 .wiki-content .thumbframe p { margin: 0; }   /* defensive: neutralize any pandoc <p> wrap */
-.wiki-content .thumbframe img {
+.wiki-content .thumbframe img:where(:not(.thumbcaption *)) {
   /* The bare image is the whole figure now -- no inner border, no forced bg (a forced --bg behind
      a transparent logo, e.g. Debian/Tux/OSI/GNU, printed a white box). */
   display: block; margin: 0 auto; max-width: 100%; height: auto;
@@ -3371,7 +3376,7 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
    to 0 height; those keep intrinsic sizing. Excludes lead-wide / lead-hero, which size from content
    (width:auto; height:auto; max-height) and carry no definite box. Same pattern as img.media-sized;
    verified loaded-box == blocked-box by tools/check-img-blocked-shift.py. */
-.wiki-content .thumbframe:not(.lead-wide):not(.lead-hero) img[width][height] { contain: size; overflow: hidden; }
+.wiki-content .thumbframe:not(.lead-wide):not(.lead-hero) img[width][height]:where(:not(.thumbcaption *)) { contain: size; overflow: hidden; }
 .wiki-content .thumbcaption {
   /* Set the caption apart by TYPE, not a box: centered under the image, smaller, muted. */
   text-align: center; line-height: 1.4; padding-top: 0.35rem;
@@ -3435,16 +3440,21 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
 }
 .references, .footnotes { font-size: 0.9rem; color: var(--fg-soft); }
 /* In-text citation marker [N]: a real SUPERSCRIPT (idiomatic -- matches the conventional
-   sup.reference; production ships a tiny raised mark). Raised by a RELATIVE offset, not
-   vertical-align: super: the anchor below is a 24px inline-block, so a super shift lifts that box
-   past the top of the 25.6px line and makes the line ~4px taller (line-height:0 cannot prevent it).
-   A relative offset moves the paint only. */
-.reference { font-size: 0.8em; vertical-align: baseline; position: relative; top: -0.4em; line-height: 0; }
+   sup.reference; production ships a tiny raised mark). The ANCHOR below does the raising, so the
+   sup itself stays on the baseline: vertical-align: super would lift the 24px tap box past the top
+   of the 25.6px line and make the line ~4px taller. */
+.reference { font-size: 0.8em; vertical-align: baseline; line-height: 0; }
 /* The [N] anchor needs a >=24px tap target (WCAG 2.5.8): axe does not grant the inline exemption
    here (the superscript's collapsed box measures ~20px tall). The anchor is display:inline-block
-   with an explicit line-height so its OWN box is >=24px (plain padding on an inline element does
-   NOT extend the measured box). Baseline-aligned, it keeps the line within 1px of a plain 25.6px one. */
-.reference > a { display: inline-block; line-height: 24px; padding: 0 0.2em; }
+   with a min-height so its OWN box is 24px and grows with a wrapped [note 1] label (plain padding on an inline element does NOT
+   extend the measured box). vertical-align raises the glyph 0.4em; the 16px line-height puts the
+   glyph in the UPPER part of the box, so the raised box still sits inside its own 25.6px line. Never
+   raise by a relative offset: it paints the box over the line above without reserving space, and
+   obscures a tap target there (a wrapped [N] under an archive marker in a narrow table cell). */
+.reference > a {
+  display: inline-block; box-sizing: border-box; min-height: 24px; line-height: 16px;
+  vertical-align: 0.4em; padding: 0 0.2em;
+}
 /* Footnote back-reference ("jump up" caret): a >=24px tap target (Lighthouse target-size) with
    the caret enlarged to nearly fill it, so the larger hit area is a bigger visible control, not
    wasted padding. In the references list each sits on its own line, so size does not crowd text. */
@@ -3458,6 +3468,13 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
    hover underline still marks it as a link. Body-text links keep the --link blue. (The category
    bar gets the same treatment at its own .catlinks a rule below.) */
 .wiki-content :is(h1, h2, h3, h4, h5, h6) a { color: inherit; }
+/* A caption is muted text, which --link cannot reach 3:1 against either. Its links keep a permanent
+   underline: without the colour, nothing else marks them. :where() keeps this as weak as the base `a`
+   rule, so buttons and the :hover colour (the only cue left under hover:none) still win. The <sup>
+   markers (archive, [N]) keep their own styling. */
+a:where(.thumbcaption a[href]:not(sup a)) {
+  color: inherit; text-decoration: underline; text-underline-offset: 2px;
+}
 /* Dev/wikitest link-blue comparison demo: applied #1d70b8 vs the brighter #1f6feb candidate
    (reverted -- it fails color-contrast on tinted surfaces). Scoped; used only on that test page. */
 .lk-applied a { color: #1d70b8; }
@@ -3488,10 +3505,10 @@ sup.reference:target {
    refs.py): with no surrounding sentence, WCAG 2.5.8's inline exception does not apply, so the
    tiny 19px-wide markers fail axe target-size. Give each citation link a >=24x24 hit box and a
    clear gap between markers. Inline-prose citations (unmarked) keep their compact superscript. */
-.reference-cluster sup.reference { vertical-align: middle; top: 0; }
+.reference-cluster sup.reference { vertical-align: middle; }
 .reference-cluster sup.reference a {
   display: inline-flex; align-items: center; justify-content: center;
-  min-width: 24px; min-height: 24px; padding: 0 4px;
+  min-width: 24px; min-height: 24px; padding: 0 4px; vertical-align: baseline;
 }
 .reference-cluster sup.reference + sup.reference { margin-left: 6px; }
 /* section-heading permalink + share menu (production ShareTooltip): a small share
@@ -4774,10 +4791,11 @@ body.page-home { container-type: inline-size; }
    its natural width in both states (the proven `.video-link .icons img` keeps the share icons
    stable the same way); the text anchor beside it absorbs any row pressure. */
 .video-link .indicator { flex: none; }
-/* DEFINITE width+height (aspect of the 20x19 Video-general-icon.svg): width:auto would size from
-   the LOADED SVG's own aspect (narrow) but the BLOCKED img's attr aspect (20/19), differing between
-   the two. overflow:hidden clips the broken-alt glyph. */
-.video-link .indicator img { height: 1.1em; width: 1.16em; overflow: hidden; display: inline-block; }
+/* DEFINITE width+height (aspect of the video indicator): width:auto would size from the LOADED
+   file's own aspect but the BLOCKED img's attr aspect, differing between the two. Capped
+   at the declared size (VIDEO_INDICATOR_IMG, parserfunctions.py), which picks the served file, so
+   a heading cannot upscale it. overflow:hidden clips the broken-alt glyph. */
+.video-link .indicator img { height: min(1.1em, 23px); width: min(1.16em, 24px); overflow: hidden; display: inline-block; }
 
 /* --- gallery (native image grid) --- */
 /* Galleries: production card grid (Utility.css). render_galleries emits
@@ -4966,7 +4984,7 @@ body.page-home { container-type: inline-size; }
   display: flex; align-items: center; justify-content: center;
   height: 6rem; padding: 0.45rem; box-sizing: border-box;   /* equal square image zone + inset */
 }
-.wiki-content .thumb-gallery .thumbframe img {
+.wiki-content .thumb-gallery .thumbframe img:where(:not(.thumbcaption *)) {
   /* height:100% (NOT auto): the generic `.thumbframe img[width][height]` rule applies contain:size
      to a gallery thumb too, and contain:size needs a DEFINITE axis -- dual-auto collapses the box
      to 0x0 (measured in chromium/Firefox). The fixed-height slot (`> a` height:6rem) gives height a
@@ -5017,7 +5035,7 @@ body.page-home { container-type: inline-size; }
    honours each project (uniform grayscale is a sales-wall convention; Tor/Mozilla brand guidelines
    also disallow an arbitrary grey). Cohesion comes from the uniform cell size + spacing, not
    desaturation. No hover-restore (dated; nothing to reveal, and no hover on touch). */
-.wiki-content .thumb-gallery.mode-logos .thumbframe img {
+.wiki-content .thumb-gallery.mode-logos .thumbframe img:where(:not(.thumbcaption *)) {
   border-radius: 0;
   /* Size each logo to its OWN aspect at the fixed slot HEIGHT (width:auto, not 100%): a tall logo
      must not fill the whole wide cell or the srcset serves a variant for the full box while only a
@@ -5026,7 +5044,7 @@ body.page-home { container-type: inline-size; }
      visible; only contain:size is gated below. */
   width: auto; height: 100%; max-width: 100%; object-fit: contain;
 }
-.wiki-content .thumb-gallery.mode-logos .thumbframe img[width][height] {
+.wiki-content .thumb-gallery.mode-logos .thumbframe img[width][height]:where(:not(.thumbcaption *)) {
   /* contain:size keeps a broken/blocked logo at height x aspect (from its width/height attrs)
      instead of its alt-text box, and the parent's overflow:hidden clips the alt -> the img's own
      rect and its neighbours are stable in every load state (zero CLS, see the zero-CLS note).

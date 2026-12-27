@@ -206,12 +206,24 @@
         // token spans -- by MOVING the existing child nodes into the viewport. A DOM move
         // of already-parsed nodes is Trusted-Types safe (no HTML-string sink); re-filling
         // from data-code would drop the highlighting. Copy still uses the raw `text`.
+        // The scroll offset is read only for the focused box: it forces layout.
+        var hadFocus = document.activeElement === block;
+        var scrolled = hadFocus ? block.scrollLeft : 0;
         while (block.firstChild) { code.appendChild(block.firstChild); }
         vp.appendChild(code);
         wrap.appendChild(vp);
+        // The static box is itself the scroller, so it ships tabindex=0. The viewport takes over
+        // both roles: one tab stop per box, and focus already on the box moves along. Focus moves
+        // BEFORE tabindex goes: losing it blurs the box, which closes a :focus-within share menu
+        // around it, and a hidden viewport cannot take focus.
         block.appendChild(btn);
         block.appendChild(tip);
         block.appendChild(wrap);
+        if (hadFocus) {
+          vp.focus({ preventScroll: true });
+          vp.scrollLeft = scrolled;
+        }
+        block.removeAttribute("tabindex");
         block.classList.add("js-fully-loaded");
         var timer;
         function markCopied() {
@@ -594,6 +606,16 @@
       if (m) return m[1];
     }
     return "";
+  }
+
+  // Icons are CSS masks, which browsers fetch with CORS -- always refused on a file:// page. The
+  // offline sheet is style.min.css with the masks embedded; online pages never request it.
+  function initOfflineIcons() {
+    if (location.protocol !== "file:") return;
+    var link = document.createElement("link");
+    link.setAttribute("rel", "stylesheet");
+    link.setAttribute("href", rootPrefix() + "style-offline.min.css");
+    document.head.appendChild(link);
   }
 
   // Defense in depth beneath the CSP + Trusted Types (which already block a javascript:
@@ -2951,6 +2973,7 @@
     // the stored theme, fail to open a hash-targeted tab/<details> on load, or shift layout
     // after first paint (banners show/hide, the bottom-stack spacer, the tab switcher).
     initDarkMode();
+    initOfflineIcons();
     // These hashchange handlers are the ONLY window-level listeners. Do NOT add an "unload" or
     // "beforeunload" listener anywhere: either one makes the page ineligible for the back/forward
     // cache (bfcache), so a back navigation reloads instead of restoring instantly. Use
