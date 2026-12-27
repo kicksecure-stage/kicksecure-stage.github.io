@@ -16,6 +16,10 @@
 # blocks crawling without guaranteeing de-indexing anyway; the nofollow on every page stops crawlers
 # discovering the assets through the pages. The transform WRITES robots.txt verbatim (not patched).
 #
+# Page links: the committed HTML links real files (Foo.html), so a clone works from disk; the served
+# pages link without .html. strip_html_links.py is a byte-identical copy of the generator's file;
+# change it there first (its tools/strip-copies-gate.py compares the copies).
+#
 # Mode is ALWAYS explicit (transform | verify); a bare invocation is a usage error -- the
 # transform must never run by accident. Invoked via its shebang (chmod +x), never `python3 <this>`.
 # stdlib only.
@@ -25,6 +29,10 @@ import os
 import re
 import sys
 from pathlib import Path
+
+# No __pycache__ beside this file: a deploy commits everything it finds in the checkout.
+sys.dont_write_bytecode = True
+import strip_html_links  # noqa: E402
 
 # SCOPE: the input is this generator's own --prod/--stage HTML, which emits at most one
 # <meta name="robots" content="..."> per page (name before content, double-quoted) and never a
@@ -143,6 +151,7 @@ def cmd_transform(args):
     if not root.is_dir():
         raise SystemExit("pages-transform: not a directory: %s" % root)
     host = stage_host(args.stage_host)
+    _, stripped = strip_html_links.strip_tree(root)
     changed = 0
     for path in iter_html(root):
         original = path.read_text(encoding="utf-8")
@@ -151,8 +160,8 @@ def cmd_transform(args):
             path.write_text(out, encoding="utf-8")
             changed += 1
     robots_changed = write_stage_robots(root)
-    print("pages-transform: transformed %d file(s); stage host %s; robots.txt %s"
-          % (changed, host, "written" if robots_changed else "already current"))
+    print("pages-transform: transformed %d file(s), page links of %d; stage host %s; robots.txt %s"
+          % (changed, stripped, host, "written" if robots_changed else "already current"))
     return 0
 
 
@@ -177,6 +186,8 @@ def cmd_verify(args):
         if not cm or STAGE_ACTIVE_CLASS not in cm.group(2).split():
             failures.append("missing html.stage-active (staging banner not activated): %s"
                             % path.relative_to(root))
+    for page, link in strip_html_links.check_tree(root):
+        failures.append(".html page link left: %s: %a" % (page, link))
     robots = root / "robots.txt"
     # The served robots.txt must be exactly STAGE_ROBOTS (HTML crawlable so the noindex is read,
     # non-HTML assets crawl-blocked). Exact match -- transform writes it verbatim, so any drift
@@ -191,7 +202,7 @@ def cmd_verify(args):
         print("pages-transform: verify FAILED (%d issue(s), %d html checked)"
               % (len(failures), total), file=sys.stderr)
         return 1
-    print("pages-transform: verify OK (%d html noindexed + stage-active, robots.txt = stage policy)"
+    print("pages-transform: verify OK (%d html noindexed + stage-active, no .html page link, robots.txt = stage policy)"
           % total)
     return 0
 
@@ -200,12 +211,12 @@ def main(argv):
     parser = argparse.ArgumentParser(
         prog="pages-transform", description="Staging-only serve-time transform of the _site artifact.")
     sub = parser.add_subparsers(dest="mode", required=True)
-    t = sub.add_parser("transform", help="inject noindex + stage-active + rewrite card hosts + write stage robots.txt in <dir>")
+    t = sub.add_parser("transform", help="strip .html from page links + inject noindex + stage-active + rewrite card hosts + write stage robots.txt in <dir>")
     t.add_argument("dir", help="the built site artifact directory (e.g. _site)")
     t.add_argument("--stage-host", default=None,
                    help="override the served host (default: from GITHUB_REPOSITORY)")
     t.set_defaults(func=cmd_transform)
-    v = sub.add_parser("verify", help="assert every page is noindexed and robots.txt is the stage policy")
+    v = sub.add_parser("verify", help="assert every page is noindexed, no page link shows .html, and robots.txt is the stage policy")
     v.add_argument("dir", help="the built site artifact directory (e.g. _site)")
     v.set_defaults(func=cmd_verify)
     args = parser.parse_args(argv)
