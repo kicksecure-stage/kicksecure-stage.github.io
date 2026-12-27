@@ -15,7 +15,7 @@ Exit 0: no internal `.html` page link is left. Any other exit: do not publish DI
 
 SINGLE SOURCE, standard library only: deploys that cannot import the generator carry byte-identical
 copies (dist-encrypted, the *-wiki-static Pages workflows). Change this file first, then the copies;
-the generator's tools/strip-copies-gate.py stops every deploy while one differs.
+the generator's usr/libexec/mw-static-generator/strip-copies-gate.py stops every deploy while one differs.
 """
 
 import html

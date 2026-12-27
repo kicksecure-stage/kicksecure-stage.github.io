@@ -11,5 +11,5 @@ Dual-purpose repository:
   as offline documentation that can also be re-served online.
 
 The tree is GENERATED, not hand-edited: refresh it with `mw-static-generator`
-(`tools/deploy-stage.sh`). Only `debian/`, `make-helper-overrides.bsh`, and this
+(`mw-static-deploy-stage`). Only `debian/`, `make-helper-overrides.bsh`, and this
 README are hand-maintained.
