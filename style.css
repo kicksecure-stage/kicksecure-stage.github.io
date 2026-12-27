@@ -1588,7 +1588,7 @@ html:not(.client-js) .site-search .search-submit { display: none; }
    scannable WITHOUT a divider rule; the shared 0.5em bottom margin (base rule) binds the heading
    to its content (the asymmetric-spacing technique the rule-free docs systems rely on). Level 1 is
    the top section on most pages, so level 2 is a SUBSECTION and steps down: 40px / 32px, the usual
-   section / subsection gaps of rule-free docs systems. tools/rhythm-diff.py gates the rendered
+   section / subsection gaps of rule-free docs systems. usr/libexec/mw-static-generator/rhythm-diff.py gates the rendered
    margins against the same values. UNCONDITIONAL and keyed by VISUAL level so headings that look
    identical space identically whether or not normalization moved their tag. The page TITLE is
    untouched (its #firstHeading id rule, higher specificity, pins margin-top: 0). */
@@ -1677,7 +1677,7 @@ html:not(.client-js) .site-search .search-submit { display: none; }
 .wiki-content p { margin: 0 0 0.85em; }   /* prod paragraph spacing */
 /* Readable measure: cap prose line length at 66ch. `ch` is the '0'
    advance -- wider than a mean glyph -- so on the real 16px body this renders a p90 ~64-66
-   chars/line (median ~58-62), measured by tools/check-typography.py on the live stage: inside the
+   chars/line (median ~58-62), measured by usr/libexec/mw-static-generator/check-typography.py on the live stage: inside the
    45-75 ideal, under the WCAG-80 ceiling. The intro band opts out below. */
 .wiki-content p, .wiki-content li, .wiki-content dd { max-width: 66ch; }
 /* Measure-cap exceptions, so the cap never constrains non-prose layout: a table cell (pandoc
@@ -3375,7 +3375,7 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
    emits none) has NO attr aspect-ratio, so contain:size would size it from nothing and collapse it
    to 0 height; those keep intrinsic sizing. Excludes lead-wide / lead-hero, which size from content
    (width:auto; height:auto; max-height) and carry no definite box. Same pattern as img.media-sized;
-   verified loaded-box == blocked-box by tools/check-img-blocked-shift.py. */
+   verified loaded-box == blocked-box by usr/libexec/mw-static-generator/check-img-blocked-shift.py. */
 .wiki-content .thumbframe:not(.lead-wide):not(.lead-hero) img[width][height]:where(:not(.thumbcaption *)) { contain: size; overflow: hidden; }
 .wiki-content .thumbcaption {
   /* Set the caption apart by TYPE, not a box: centered under the image, smaller, muted. */
@@ -4337,7 +4337,7 @@ sup.reference:target {
      - overflow: hidden -> the broken-image ALT TEXT still PAINTS and joins the line box even with
                           contain:size (reported box stays put, but a LONG alt that wraps pushes the
                           following content down); clipping it to the box stops that.
-   Proven loaded-box == blocked-box, long alt included, by tools/check-img-blocked-shift.py
+   Proven loaded-box == blocked-box, long alt included, by usr/libexec/mw-static-generator/check-img-blocked-shift.py
    (geometry diff, images route-aborted). (.cmp-icon and .explainer-check were in this family too;
    report #1 made them CSS-drawn marks -- no replaced content to break or reflow -- so they left it.) */
 /* Homepage hero check -> a CSS-DRAWN check (report #1): no image/webfont/svg to fail, legible with
@@ -4501,7 +4501,7 @@ html.client-js .section-download .tab-content-controller .tcc-content { padding-
    -> a desktop horizontal scrollbar. `50cqw` instead measures the homepage body CONTENT box
    (scrollbar excluded), so the band fills the content area exactly. The container is scoped to
    the homepage body; off-homepage uses (no container) fall back to the small viewport (==vw),
-   i.e. unchanged. Behaviorally proven by tools/{check,canary}-fullbleed-overflow.py. */
+   i.e. unchanged. Behaviorally proven by usr/libexec/mw-static-generator/{check,canary}-fullbleed-overflow.py. */
 /* container-type:inline-size here = a query container + size containment ONLY, NOT contain:layout:
    it does NOT establish a containing block for position:fixed descendants (contain:layout/paint,
    transform, filter or will-change would). So the homepage fixed widgets (back-to-top, cookie
