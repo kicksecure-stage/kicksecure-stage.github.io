@@ -581,12 +581,39 @@
     return link ? link.getAttribute("href") : "";
   }
   // Same-origin JSON fetch (connect-src 'self'), resolving null on any failure so the feature
-  // degrades quietly (never throws). Inert DATA -- no <script> injection, so no Trusted-Types
-  // script-URL policy is needed. Callers memoize so each payload is fetched at most once.
+  // degrades quietly (never throws). Inert DATA; only file:// needs a script (loadOffline).
+  // Callers memoize so each payload is fetched at most once.
   function loadJSON(url) {
-    if (!url || typeof fetch !== "function") return Promise.resolve(null);
+    if (!url) return Promise.resolve(null);
+    if (location.protocol === "file:") return loadOffline(url);
     return fetch(url).then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
+  }
+
+  // On file:// browsers refuse to fetch JSON but do run a local script, so one script carries every
+  // JSON payload as text, keyed by its path from the site root (builder._emit_offline_data). Loaded
+  // on first use, on file:// only. The Trusted Types policy can yield that one constant URL only.
+  var offlineData = null;
+  function loadOffline(url) {
+    var root = rootPrefix();
+    if (!offlineData) {
+      offlineData = new Promise(function (resolve) {
+        window.mwOfflineData = resolve;
+        var src = root + "offline-data.js";
+        var script = document.createElement("script");
+        script.src = window.trustedTypes
+          ? window.trustedTypes.createPolicy("mw-offline-data", {
+            createScriptURL: function () { return src; }
+          }).createScriptURL("")
+          : src;
+        script.onerror = function () { resolve({}); };
+        document.head.appendChild(script);
+      });
+    }
+    return offlineData.then(function (data) {
+      var text = data[url.slice(root.length).split("?")[0]];
+      return text ? JSON.parse(text) : null;
+    });
   }
 
   // Live search over the prebuilt index (search-index.min.json), fetched same-origin on first
@@ -607,10 +634,11 @@
     }
     return "";
   }
-  // Href of a wiki page from its served name ("wiki/Foo"). On file:// no server maps the name to
-  // its file, so name the file. null when a tampered root prefix would lead off-origin (navSafe).
+  // Href of a wiki page from its served name ("wiki/Foo", "" = the homepage). On file:// no server
+  // maps the name to its file, so name the file. null when a tampered root prefix would lead
+  // off-origin (navSafe).
   function pageHref(served) {
-    var href = rootPrefix() + served + (location.protocol === "file:" ? ".html" : "");
+    var href = rootPrefix() + (location.protocol === "file:" ? (served || "index") + ".html" : served);
     return navSafe(href, false) ? href : null;
   }
 
@@ -936,8 +964,8 @@
       a.appendChild(text);
     }
     function appendResult(e, sink) {        // TT-safe: textContent + setAttribute only, no HTML-string sink
-      var href = root + e.u;
-      if (!navSafe(href, false)) return false;   // drop a row whose (tampered) target is not same-origin
+      var href = pageHref(e.u);
+      if (href === null) return false;   // drop a row whose (tampered) target is not same-origin
       var li = document.createElement("li");
       if (sink.option) {                    // dropdown listbox option; the results page uses plain items
         li.setAttribute("role", "option");
@@ -1105,8 +1133,8 @@
       // path to drift (lowercased-length vs e.t.length, first-exact vs shortest, unsafe no-op).
       var ids = rankedTitleIds(q);
       for (var i = 0; i < ids.length; i++) {
-        var href = root + index[ids[i]].u;
-        if (navSafe(href, false)) return href;
+        var href = pageHref(index[ids[i]].u);
+        if (href !== null) return href;
       }
       return null;
     }
@@ -2076,6 +2104,7 @@
         var anchorUrl = new URL(a.href).href;
         if (anchorUrl.indexOf(rootUrl) !== 0) return null;  // outside the output tree
         key = decodeURI(anchorUrl.slice(rootUrl.length).split("#")[0]);
+        if (location.protocol === "file:") key = key.replace(/(^index)?\.html$/, "");  // names as in pageHref
       } catch (e) { return null; }
       var p = idx[key];
       if (!p || !p.d) return null;  // only pages with a summary
