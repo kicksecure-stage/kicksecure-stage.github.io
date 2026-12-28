@@ -607,6 +607,12 @@
     }
     return "";
   }
+  // Href of a wiki page from its served name ("wiki/Foo"). On file:// no server maps the name to
+  // its file, so name the file. null when a tampered root prefix would lead off-origin (navSafe).
+  function pageHref(served) {
+    var href = rootPrefix() + served + (location.protocol === "file:" ? ".html" : "");
+    return navSafe(href, false) ? href : null;
+  }
 
   // Icons are CSS masks, which browsers fetch with CORS -- always refused on a file:// page. The
   // offline sheet is style.min.css with the masks embedded; online pages never request it.
@@ -978,13 +984,13 @@
     // target, encoding, and safety filter are identical.
     function specialSearchHref(raw) {
       if (!raw) return null;
-      var href;
+      var page = pageHref("wiki/Special:Search");
+      if (page === null) return null;
       try {
-        href = root + "wiki/Special:Search#q=" + encodeURIComponent(raw);
+        return page + "#q=" + encodeURIComponent(raw);
       } catch (e) {
         return null;
       }
-      return navSafe(href, false) ? href : null;
     }
     function appendAllResultsRow(sink) {
       sink.footerNode = null;
@@ -1171,10 +1177,7 @@
         // href="" is NOT inert: it resolves to the current document and navigates there, stripping
         // the fragment/query. Same navSafe discipline as the footer row, which drops itself off-origin.
         var href = specialSearchHref(raw);
-        if (href === null) {
-          var bare = root + "wiki/Special:Search";
-          href = navSafe(bare, false) ? bare : null;
-        }
+        if (href === null) href = pageHref("wiki/Special:Search");
         if (href === null) submitLink.removeAttribute("href");
         else submitLink.setAttribute("href", href);
       }
@@ -1794,7 +1797,7 @@
   // Download-button modal: a download button marked .dlbtn-modal opens a donation
   // appeal + a countdown, then proceeds to the file. No fetch (CSP connect-src
   // 'none') and no inline crypto panel (its images are article-only); donate links
-  // go to /wiki/Donate. TT-safe DOM (createElement + textContent), no string sinks.
+  // go to the Donate page. TT-safe DOM (createElement + textContent), no string sinks.
   function initDownloadModal(modals) {
     var btns = document.querySelectorAll("a.download-button-v2.dlbtn-modal[href]");
     for (var i = 0; i < btns.length; i++) {
@@ -1824,15 +1827,16 @@
           content.appendChild(el("p", "donation-appeal",
             "We provide our software for free. To keep improving it we rely on "
             + "donations -- if you find it valuable, please consider contributing."));
+          var donateHref = pageHref("wiki/Donate");
           var donate = el("a", "eoy-donate-button", "Donate (crypto, PayPal or other)");
-          donate.setAttribute("href", "/wiki/Donate");
+          if (donateHref !== null) donate.setAttribute("href", donateHref);
           donate.setAttribute("target", "_blank");
           donate.setAttribute("rel", "noopener");
           content.appendChild(donate);
           // Payment-method glyph row (CSP-safe FontAwesome, no images), like prod's icon
           // strip; each links through to the Donate page.
           var methods = el("a", "dl-methods");
-          methods.setAttribute("href", "/wiki/Donate");
+          if (donateHref !== null) methods.setAttribute("href", donateHref);
           methods.setAttribute("target", "_blank");
           methods.setAttribute("rel", "noopener");
           methods.setAttribute("aria-label", "Payment methods: crypto, Monero, PayPal and more");
