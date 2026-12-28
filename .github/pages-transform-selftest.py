@@ -78,6 +78,8 @@ def test_transform_and_verify(tmp):
     _ck('href="./sub/p#x"' in idx, "a page link must lose .html")
     _ck('href="./"' in idx, "a homepage link must name the directory")
     _ck('href="./What&#39;s"' in idx, "a page link with a character reference must lose .html")
+    _ck(pt.strip_page_links('<code>&lt;a href="./x.html"&gt;</code>')
+        == '<code>&lt;a href="./x.html"&gt;</code>', "a code example must stay")
     _ck(pt.strip_page_links('<meta http-equiv="refresh" content="0; url=../Foo.html">')
         == '<meta http-equiv="refresh" content="0; url=../Foo">', "a redirect must lose .html")
     _ck('href="https://www.example.com/a.html"' in idx, "an external link must stay")

@@ -72,9 +72,9 @@ _RE_CARD_ORIGIN = re.compile(
     r'(<meta\b[^>]*?(?:property="og:image"|name="twitter:image")[^>]*?content=")'
     r'https?://[^/"]+', re.IGNORECASE)
 # Page links. Plain text substitution, no HTML parsing: the generator starts every page link with
-# ./ or ../ and quotes it with `"`; `<` and `"` in page text are always escaped. `&#` starts a
-# character reference, not a fragment. Verify refuses every other link to a .html page.
-_LINK_START = r'((?:href="|content="0; url=)\.{1,2}/'
+# ./ or ../ and quotes it with `"`; `<` in page text is always escaped, so a code example is not
+# changed. `&#` starts a character reference, not a fragment. Verify refuses every other link to a .html page.
+_LINK_START = r'(<(?:a|area|meta) [^<>]*(?:href="|content="0; url=)\.{1,2}/'
 _RE_INDEX_LINK = re.compile(_LINK_START + r'(?:(?:[^"?#]|&#)*/)?)index\.html(["?#])')
 _RE_PAGE_LINK = re.compile(_LINK_START + r'(?:[^"?#]|&#)*)\.html(["?#])')
 _RE_LEFT_LINK = re.compile(
