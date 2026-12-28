@@ -607,7 +607,8 @@
             createScriptURL: function () { return src; }
           }).createScriptURL("")
           : src;
-        script.onerror = function () { resolve({}); };
+        // Load fires after the script ran, so this only settles a script that supplied nothing.
+        script.onload = script.onerror = function () { resolve({}); };
         document.head.appendChild(script);
       });
     }
