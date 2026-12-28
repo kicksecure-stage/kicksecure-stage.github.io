@@ -176,6 +176,7 @@
           bimg.className = "cbutton-img";
           bimg.alt = "";
           bimg.setAttribute("aria-hidden", "true");
+          bimg.width = bimg.height = 40;   // = the CSS .cbutton-img box
           bimg.src = imgSrc;
           btn.appendChild(bimg);
         } else {
