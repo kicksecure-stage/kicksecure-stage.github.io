@@ -585,9 +585,9 @@
   // Callers memoize so each payload is fetched at most once.
   function loadJSON(url) {
     if (!url) return Promise.resolve(null);
-    if (location.protocol === "file:") return loadOffline(url);
-    return fetch(url).then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; });
+    return (location.protocol === "file:" ? loadOffline(url)
+      : fetch(url).then(function (r) { return r.ok ? r.json() : null; })
+    ).catch(function () { return null; });
   }
 
   // On file:// browsers refuse to fetch JSON but do run a local script, so one script carries every
@@ -600,6 +600,7 @@
       offlineData = new Promise(function (resolve) {
         window.mwOfflineData = resolve;
         var src = root + "offline-data.js";
+        if (!navSafe(src, false)) { resolve({}); return; }   // a tampered root prefix must not load a script
         var script = document.createElement("script");
         script.src = window.trustedTypes
           ? window.trustedTypes.createPolicy("mw-offline-data", {
@@ -2100,7 +2101,7 @@
       // (new URL(a.href).pathname would be the full filesystem path under file://).
       var key;
       try {
-        var rootUrl = new URL(rootPrefix(), document.baseURI).href;
+        var rootUrl = new URL(rootPrefix() || ".", document.baseURI).href;
         var anchorUrl = new URL(a.href).href;
         if (anchorUrl.indexOf(rootUrl) !== 0) return null;  // outside the output tree
         key = decodeURI(anchorUrl.slice(rootUrl.length).split("#")[0]);
