@@ -78,7 +78,7 @@ _LINK_START = r'((?:href="|content="0; url=)\.{1,2}/'
 _RE_INDEX_LINK = re.compile(_LINK_START + r'(?:(?:[^"?#]|&#)*/)?)index\.html(["?#])')
 _RE_PAGE_LINK = re.compile(_LINK_START + r'(?:[^"?#]|&#)*)\.html(["?#])')
 _RE_LEFT_LINK = re.compile(
-    r"""<(?:a|area|meta)\s[^<]*?\b(?:href|url)\s*=\s*["']?(?!(?:https?:)?//|mailto:)"""
+    r"""<(?:a|area|meta)\s[^<]*?\b(?:href|url)\s*=\s*["']?(?![a-z][a-z0-9+.-]*:|//)"""
     r"""((?:[^"'?#<>]|&#)*\.html)(?=["'?#>\s]|$)""", re.IGNORECASE)
 
 

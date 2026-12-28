@@ -42,7 +42,7 @@ _PAGE_NOCLASS = (
     '<meta name="twitter:image" content="https://www.kicksecure.com/w/images/x.png">\n'
     '</head>\n<body><div class="stage-banner">Staging server.</div>'
     '<a href="./sub/p.html#x">p</a><a href="./index.html">i</a><a href="./What&#39;s.html">w</a>'
-    '<a href="https://www.example.com/a.html">a</a></body>\n</html>\n')
+    '<a href="https://www.example.com/a.html">a</a><a href="ftp://ftp.example.com/a.html">a</a></body>\n</html>\n')
 # An <html> that already carries a class + data-sn-id (the sitenotice path): the token appends.
 _PAGE_WITHCLASS = (
     '<!doctype html>\n<html lang="en" class="foo" data-sn-id="39">\n'
