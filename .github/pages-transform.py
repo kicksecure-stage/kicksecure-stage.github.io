@@ -17,8 +17,8 @@
 # discovering the assets through the pages. The transform WRITES robots.txt verbatim (not patched).
 #
 # Page links: the committed HTML links real files (Foo.html), so a clone works from disk; the served
-# pages link without .html. strip_html_links.py is a byte-identical copy of the generator's file;
-# change it there first (its tools/strip-copies-gate.py compares the copies).
+# pages link without .html. The rule (strip_page_links) is also in dist-encrypted's
+# usr/local/bin/deploy-wiki-static, for production: change both.
 #
 # Mode is ALWAYS explicit (transform | verify); a bare invocation is a usage error -- the
 # transform must never run by accident. Invoked via its shebang (chmod +x), never `python3 <this>`.
@@ -29,10 +29,6 @@ import os
 import re
 import sys
 from pathlib import Path
-
-# No __pycache__ beside this file: a deploy commits everything it finds in the checkout.
-sys.dont_write_bytecode = True
-import strip_html_links  # noqa: E402
 
 # SCOPE: the input is this generator's own --prod/--stage HTML, which emits at most one
 # <meta name="robots" content="..."> per page (name before content, double-quoted) and never a
@@ -75,6 +71,15 @@ STAGE_ACTIVE_CLASS = "stage-active"
 _RE_CARD_ORIGIN = re.compile(
     r'(<meta\b[^>]*?(?:property="og:image"|name="twitter:image")[^>]*?content=")'
     r'https?://[^/"]+', re.IGNORECASE)
+# Page links. Plain text substitution, no HTML parsing: the generator starts every page link with
+# ./ or ../ and quotes it with `"`; `<` and `"` in page text are always escaped. `&#` starts a
+# character reference, not a fragment. Verify refuses every other link to a .html page.
+_LINK_START = r'((?:href="|content="0; url=)\.{1,2}/'
+_RE_INDEX_LINK = re.compile(_LINK_START + r'(?:(?:[^"?#]|&#)*/)?)index\.html(["?#])')
+_RE_PAGE_LINK = re.compile(_LINK_START + r'(?:[^"?#]|&#)*)\.html(["?#])')
+_RE_LEFT_LINK = re.compile(
+    r"""<(?:a|area|meta)\s[^<]*?\b(?:href|url)\s*=\s*["']?(?!(?:https?:)?//|mailto:)"""
+    r"""((?:[^"'?#<>]|&#)*\.html)(?=["'?#>\s]|$)""", re.IGNORECASE)
 
 
 def stage_host(explicit):
@@ -130,6 +135,11 @@ def set_stage_active(html):
         lambda m: m.group(1)[:-1] + ' class="%s">' % STAGE_ACTIVE_CLASS, html, count=1)
 
 
+def strip_page_links(html):
+    """Make page links extensionless; index.html becomes its directory. Idempotent."""
+    return _RE_PAGE_LINK.sub(r"\1\2", _RE_INDEX_LINK.sub(r"\1\2", html))
+
+
 def write_stage_robots(root):
     """Write STAGE_ROBOTS onto the served artifact (overwriting whatever the build emitted), so
     the stage robots.txt posture is deterministic and correct for any build mode. Idempotent.
@@ -151,17 +161,16 @@ def cmd_transform(args):
     if not root.is_dir():
         raise SystemExit("pages-transform: not a directory: %s" % root)
     host = stage_host(args.stage_host)
-    _, stripped = strip_html_links.strip_tree(root)
     changed = 0
     for path in iter_html(root):
         original = path.read_text(encoding="utf-8")
-        out = set_stage_active(rewrite_card_hosts(set_robots_noindex(original), host))
+        out = set_stage_active(rewrite_card_hosts(set_robots_noindex(strip_page_links(original)), host))
         if out != original:
             path.write_text(out, encoding="utf-8")
             changed += 1
     robots_changed = write_stage_robots(root)
-    print("pages-transform: transformed %d file(s), page links of %d; stage host %s; robots.txt %s"
-          % (changed, stripped, host, "written" if robots_changed else "already current"))
+    print("pages-transform: transformed %d file(s); stage host %s; robots.txt %s"
+          % (changed, host, "written" if robots_changed else "already current"))
     return 0
 
 
@@ -186,8 +195,8 @@ def cmd_verify(args):
         if not cm or STAGE_ACTIVE_CLASS not in cm.group(2).split():
             failures.append("missing html.stage-active (staging banner not activated): %s"
                             % path.relative_to(root))
-    for page, link in strip_html_links.check_tree(root):
-        failures.append(".html page link left: %s: %a" % (page, link))
+        for link in _RE_LEFT_LINK.findall(text):
+            failures.append(".html page link left: %s: %a" % (path.relative_to(root), link))
     robots = root / "robots.txt"
     # The served robots.txt must be exactly STAGE_ROBOTS (HTML crawlable so the noindex is read,
     # non-HTML assets crawl-blocked). Exact match -- transform writes it verbatim, so any drift
