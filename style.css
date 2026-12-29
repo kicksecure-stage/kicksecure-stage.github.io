@@ -2181,6 +2181,9 @@ code:empty { display: none; }
 .wiki-content table:not(.toc):not(.storage-table):not(.comparison-table) tbody tr:nth-child(even) td {
   background: color-mix(in srgb, var(--surface) 55%, var(--bg));
 }
+/* .sr-only is absolute: without a positioned ancestor inside the scrolling box, its text at the far
+   end of a wide row escapes the scroll clip and widens the page. :where() = overrides no position. */
+:where(.wiki-content :is(table, pre) :has(> .sr-only)) { position: relative; }
 .table-wrap { overflow-x: auto; }
 /* Mobile: an in-cell floated image renders WIDER when its load is blocked (a broken image takes its
    attr width, uncapped) than when loaded (scaled to the column by max-width:100%). Under auto
