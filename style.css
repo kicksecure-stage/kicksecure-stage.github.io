@@ -907,10 +907,7 @@ body.site-whonix .site-logo-mark {
     display: none !important;
   }
   .wiki-content { max-width: 100%; margin: 0; padding: 0; }
-  /* !important: initBottomStackSpacer sets an inline body padding-bottom (reserving the
-     fixed bottom-stack height); without it the print view keeps that gap though the stack
-     is display:none here. */
-  body { background: #fff; padding: 0 !important; }
+  body { background: #fff; }
 
   /* Force the LIGHT palette on paper regardless of how dark was activated (OS preference OR
      the [data-theme=dark] toggle). Re-declaring the light token values for all three
@@ -2228,8 +2225,16 @@ code:empty { display: none; }
 }
 .wiki-content table:not(.toc):not(.storage-table)::-webkit-scrollbar-thumb,
 .table-scroll-top::-webkit-scrollbar-thumb { background: #888; border-radius: 6px; }
-/* JS-built top rail: an empty strip whose own horizontal scrollbar mirrors the table's. */
-.table-scroll-top { overflow-x: scroll; overflow-y: hidden; margin: 1.25rem 0 0; }
+/* JS-built top rail: an empty strip whose own horizontal scrollbar mirrors the table's.
+   It is shown after load, so it must not move the content below it: a #fragment jump that is
+   already running, or that a background tab has yet to make, would miss its target. The rail
+   takes the table's place at the end of the 1.25rem margin (app.js zeroes the table's own), gives
+   its height back through the negative margin, and is drawn inside that margin. 1.25rem (20px)
+   holds every platform's scrollbar. */
+.table-scroll-top {
+  overflow-x: scroll; overflow-y: hidden;
+  height: 1.25rem; margin: 1.25rem 0 -1.25rem; transform: translateY(-100%);
+}
 .table-scroll-top > div { height: 1px; }
 /* status/comparison cells: prod colors {{Yes}}/{{No}} (and ad-hoc {{Green}}/{{Red}}/
    {{Yellow}}/{{Blue}}/{{Gray}} cells) via an inline background-color, which our strict
@@ -2991,9 +2996,9 @@ details[open] > summary > .mwc-toggle > .mwc-less { display: inline; }
 @media (prefers-reduced-motion: reduce) {
   :root.js .back-to-top.btt-anim, :root.js .back-to-top.btt-anim.btt-hidden { transition: background 0.12s ease; }
 }
-/* No-JS baseline: keep the back-to-top above the fixed bottom banner stack (consent/stage) so
-   they never overlap -- mirrors the body padding reservation. With JS, remeasureBottomStack
-   sets the exact offset (and drops it back to 20px once the banners are dismissed). */
+/* No-JS baseline: keep the back-to-top above the sticky bottom banner stack (consent/stage) so
+   they never overlap. With JS, remeasureBottomStack sets the exact offset (and drops it back to
+   20px once the banners are dismissed). */
 body:has(.bottom-stack .consent-banner) .back-to-top,
 body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px); }
 @media (max-width: 720px) {
@@ -4490,8 +4495,8 @@ html.client-js .section-download .tab-content-controller .tcc-content { padding-
    i.e. unchanged. Behaviorally proven by usr/libexec/mw-static-generator/{check,canary}-fullbleed-overflow.py. */
 /* container-type:inline-size here = a query container + size containment ONLY, NOT contain:layout:
    it does NOT establish a containing block for position:fixed descendants (contain:layout/paint,
-   transform, filter or will-change would). So the homepage fixed widgets (back-to-top, cookie
-   bottom-stack, share overlay) stay VIEWPORT-anchored, not trapped to body -- verified empirically
+   transform, filter or will-change would). So the homepage fixed widgets (back-to-top,
+   share overlay) stay VIEWPORT-anchored, not trapped to body -- verified empirically
    across chromium/firefox/webkit; do not re-flag. Do NOT move this to :root/html -- it breaks the
    50cqw fullbleed bands, which need body as the content-box container. See the related
    transform-containing-block guard on .heading-actions (~line 3040). */
@@ -5472,13 +5477,15 @@ html.client-js .tab-content-controller > .mininav.mn-switcher { display: block; 
    anchor positioning. JS off -> the native viewport-centred popover stays. */
 
 /* --- consent / privacy banner (no-JS shows it; JS dismiss -> localStorage) --- */
-/* Fixed translucent overlay pinned to the viewport bottom that follows on scroll,
-   matching production's CookieWarning (position:fixed; rgba dark bg; white text). */
-/* Bottom-fixed stack holding the permanent staging notice ABOVE the dismissible consent
-   banner, so the "not production" warning is never hidden. Both children flow in the
-   column; each spans full width. */
+/* Translucent overlay pinned to the viewport bottom that follows on scroll (rgba dark bg;
+   white text). */
+/* Stack holding the permanent staging notice ABOVE the dismissible consent banner, so the
+   "not production" warning is never hidden. Both children flow in the column; each spans full
+   width. Sticky, not fixed: as the last box of the body it reserves its own exact height below
+   the footer from first paint, without script. Height added later by script leaves the page
+   too short for a #fragment near its end when a background tab makes the jump. */
 .bottom-stack {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 450;
+  position: sticky; bottom: 0; z-index: 450;
   display: flex; flex-direction: column;
 }
 .consent-banner {
@@ -5564,11 +5571,6 @@ html.stage-active #stage-dismiss-cb { display: inline !important; }
   min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
   padding: 0.4rem 1.25rem;
 }
-/* Reserve space so the fixed bottom stack never hides the last of the footer -- only when the
-   banner is actually shown (html.stage-active), so prod gets no dead gap. The staging notice
-   wraps to ~3 lines at phone width, plus the 44px action row. */
-html.stage-active body { padding-bottom: 4.5rem; }
-@media (max-width: 720px) { html.stage-active body { padding-bottom: 8rem; } }
 
 /* Browser-storage viewer (Special:BrowserStorage) */
 .storage-table {

@@ -42,7 +42,7 @@
   // Shared geometry batcher: every ResizeObserver-driven measure on the page runs through ONE
   // observer, whose callback executes EVERY widget's read before ANY widget's write. Each widget
   // reads-then-writes correctly on its own, but two independent observers interleave in a single
-  // dispatch -- one observer writes body.paddingBottom (dirtying global layout), then another reads
+  // dispatch -- one observer shows a table's scroll rail (dirtying layout), then another reads
   // geometry and forces a synchronous relayout (the PageSpeed "forced reflow"). One observer, one
   // callback, guarantees read-before-write with no cross-observer and no microtask-timing
   // assumption. A widget keeps its own rAF path when ResizeObserver is absent.
@@ -1046,7 +1046,7 @@
       sink.footerNode = li;
     }
     // The open field is an ABSOLUTE overlay; anchor the panel just below its rendered box (CSSOM
-    // .style is not gated by style-src -- CSP-safe, same as the bottom-stack spacer).
+    // .style is not gated by style-src -- CSP-safe, same as the back-to-top lift).
     function positionPanel() {
       if (!results.hidden) results.style.top = (input.offsetTop + input.offsetHeight + 4) + "px";
     }
@@ -1511,14 +1511,13 @@
     })();
   }
 
-  // Fixed bottom stack (consent + stage banners) overlaps the footer, so reserve its
-  // EXACT rendered height as body padding, recomputed on resize and after any dismiss so
-  // the reservation collapses to 0 once every banner is gone (no leftover gap below the
-  // footer). The CSS html.stage-active body rule is the no-JS fallback (stage only) -- without
-  // JS the banners are never dismissable, so a fixed reservation is always correct there.
-  // Measure the bottom-stack's rendered height (read), then apply it as body padding + a
-  // back-to-top lift (write) -- split so the shared geometry batcher runs this read alongside
-  // every other widget's read, before any write. -1 = no stack (leave body padding untouched).
+  // The bottom stack (consent + stage banners) reserves its own space (position:sticky). Only the
+  // fixed back-to-top button needs its height, recomputed on resize and after any dismiss.
+  // Never write anything here that changes the page's height: this runs after load, and in a
+  // background tab only once it is shown, when a #fragment jump may already have been made.
+  // Measure the bottom-stack's rendered height (read), then apply the back-to-top lift (write) --
+  // split so the shared geometry batcher runs this read alongside every other widget's read,
+  // before any write. -1 = no stack.
   // LIVE offsetHeight read: for the synchronous click-path resync only (a banner dismiss wants the
   // fresh height before the RO fires).
   function _bottomStackHeight() {
@@ -1537,8 +1536,7 @@
     return h !== undefined ? h : stack.offsetHeight;
   }
   function _applyBottomStack(h) {
-    if (h >= 0) { document.body.style.paddingBottom = h + "px"; }
-    // Lift the back-to-top button above the fixed bottom banner stack so they do not overlap;
+    // Lift the back-to-top button above the bottom banner stack so they do not overlap;
     // drops back to 20px once the stack collapses (banners dismissed). CSSOM, so CSP-safe.
     var btt = document.querySelector(".back-to-top");
     if (btt) { btt.style.bottom = (h > 0 ? h + 20 : 20) + "px"; }
@@ -1546,14 +1544,14 @@
   // Immediate resync for the banner-dismiss click handlers (off the shared batcher: a user action
   // wants a synchronous update, and a lone click-time read is not the load-path PageSpeed finding).
   function remeasureBottomStack() { _applyBottomStack(_bottomStackHeight()); }
-  function initBottomStackSpacer() {
+  function initBottomStackLift() {
     var stack = document.querySelector(".bottom-stack");
     if (!stack) return;
     if (typeof ResizeObserver !== "undefined") {
       // Drive the measure from the SHARED geometry batcher: its single observer runs every widget's
       // read before any write, so this offsetHeight read and the wide-table scrollWidth read never
       // see each other's layout-dirtying write (the cross-observer forced reflow). The initial
-      // observe fires once (first spacer set) and covers window-resize + font/content reflow +
+      // observe fires once (first lift) and covers window-resize + font/content reflow +
       // banner-dismiss (the stack shrinks -> refires) with no init-time cost.
       geomObserver(_bottomStackHeightBatched, _applyBottomStack)(stack);
     } else {
@@ -3007,7 +3005,7 @@
   ready(function () {
     // Paint-, theme-, hash- and layout-critical: run immediately. Deferring these would flash
     // the stored theme, fail to open a hash-targeted tab/<details> on load, or shift layout
-    // after first paint (banners show/hide, the bottom-stack spacer, the tab switcher).
+    // after first paint (banners show/hide, the bottom-stack lift, the tab switcher).
     initDarkMode();
     initOfflineIcons();
     // These hashchange handlers are the ONLY window-level listeners. Do NOT add an "unload" or
@@ -3025,7 +3023,7 @@
     initToolsToggle();
     initConsentBanner();
     initStageBanner();
-    initBottomStackSpacer();
+    initBottomStackLift();
     initSitenotice();
     // Everything else is interaction-driven and not needed at first paint -- defer to idle so
     // its setup does not block the main thread during load. The two that mutate layout
