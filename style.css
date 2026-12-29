@@ -390,13 +390,13 @@ img.media-sized:not(.media-figure)[width][height] { contain: size; }
 .wiki-content .gallery .gallerytext a:not(sup a) {
   padding-block: 4px;
 }
-/* Download/app lists render each entry as a logo link (to the image File page) PLUS a short text
-   link (to the article): `<li><a href=File><img></a> <a href=article>ISO</a></li>`. A 3-letter
-   label ("ISO", "I2P") is under 24px WIDE and sits right beside the logo, so it fails 2.5.8 on
-   width. Scope by structure -- the text link immediately AFTER an image link in a list item -- and
-   widen it with inline PADDING (not inline-block, which would stop a longer label wrapping and
-   centre it); only these paired labels are affected, never an inline prose link. */
-.wiki-content li > a:has(> img) + a {
+/* Download/app lists render each entry as a logo (linked or not) PLUS a short text link (to the
+   article): `<li><img> <a href=article>ISO</a></li>`. A 3-letter label ("ISO", "I2P") is under
+   24px WIDE, so it fails 2.5.8 on width beside a neighbouring link. Scope by structure -- the text
+   link immediately AFTER a logo in a list item -- and widen it with inline PADDING (not
+   inline-block, which would stop a longer label wrapping and centre it); only these paired labels
+   are affected, never an inline prose link. */
+.wiki-content li > :is(img, a:has(> img)) + a {
   padding-inline: 3px;
 }
 /* References/footnotes render at 0.9rem, so the base li-link tap-box (padding-block:3px above)
@@ -2332,13 +2332,13 @@ code:empty { display: none; }
   background: color-mix(in srgb, var(--callout, var(--accent)) 7%, var(--surface));
   /* Box width tracks the prose measure so the box HUGS its text: without a cap a callout spans the
      full ~960px content column while its prose wraps at 66ch (.wiki-content p), leaving a wide empty
-     right margin -- the non-idiomatic "capped prose in an uncapped box". 66ch + 2.75rem adds back
-     the widest box's horizontal padding (.info-box 21px/side, border-box) so the TEXT measure
-     matches the body; the has-icon box's 46px icon inset just wraps ~3ch earlier (still ideal, no
-     margin). Wide children (code <pre>, tables) keep their own overflow-x:auto -> they SCROLL inside
+     right margin -- the non-idiomatic "capped prose in an uncapped box". The cap adds back the
+     box's own horizontal padding + border (border-box; .info-box sets its own) so the TEXT measure matches the body (and
+     its images load the 600px file); the has-icon box's 46px icon inset just wraps ~3ch earlier
+     (still ideal, no margin). Wide children (code <pre>, tables) keep their own overflow-x:auto -> they SCROLL inside
      the narrower box, never clipped and never widening it. The cap only bites on wide viewports; a
      phone box is already < 100vw. Tab-widget panels opt out just below. */
-  max-width: calc(66ch + 2.75rem); max-width: calc(round(down, 66ch, 1px) + 2.75rem);
+  max-width: calc(66ch + 2rem + 5px); max-width: calc(round(down, 66ch, 1px) + 2rem + 5px);
 }
 /* Opt OUT of the box measure cap -- keep the full column:
    - the tab WIDGET, both levels: a panel (.tcc-section) and its controller
@@ -2382,6 +2382,7 @@ code:empty { display: none; }
   /* symmetric vertical padding; inner first/last margins are zeroed above so the box hugs its
      text rather than inheriting the paragraph's bottom margin (the gap used to be bottom-heavy). */
   padding: 12px 21px;
+  max-width: calc(66ch + 44px); max-width: calc(round(down, 66ch, 1px) + 44px);
 }
 .info-box.has-icon {
   display: flow-root; position: relative; padding-left: 46px;
@@ -5924,8 +5925,9 @@ body.mini-modal-active { overflow: hidden; }
 }
 @media (max-width: 560px) {
   /* narrow: stack the button above the centered title (no room for side gutters) */
-  .wiki-content table caption { padding: 2.4em 0.5em 0.35em; }
-  .wiki-content table caption .expand-table-button { left: 50%; transform: translateX(-50%); }
+  .wiki-content table caption { padding: 2.4em 0.5em 0.35em; min-width: 10em; }   /* holds the button */
+  /* centred by margins: left: 50% would halve the button's room, and a second line covers the first row */
+  .wiki-content table caption .expand-table-button { left: 0; right: 0; width: max-content; margin-inline: auto; }
 }
 .wiki-content table caption .expand-table-button:hover { background: var(--border); color: var(--fg); }
 .table-expand-modal .content { max-width: 95vw; }
