@@ -1678,7 +1678,9 @@ html:not(.client-js) .site-search .search-submit { display: none; }
    advance -- wider than a mean glyph -- so on the real 16px body this renders a p90 ~64-66
    chars/line (median ~58-62), measured by usr/libexec/mw-static-generator/check-typography.py on the live stage: inside the
    45-75 ideal, under the WCAG-80 ceiling. The intro band opts out below. */
-.wiki-content p, .wiki-content li, .wiki-content dd { max-width: 66ch; }
+/* round(): 66ch is 600.2-600.6px, just past the 600px image file (media.py _THUMB_WIDTHS), and
+   Firefox then loads the 720px one. A browser without round() keeps the plain 66ch. */
+.wiki-content p, .wiki-content li, .wiki-content dd { max-width: 66ch; max-width: round(down, 66ch, 1px); }
 /* Measure-cap exceptions, so the cap never constrains non-prose layout: a table cell (pandoc
    wraps cell content in <p>) sizes to its content, and a list item / definition holding block
    media (image, video, code block, nested table) keeps full width instead of squeezing the media
@@ -1811,6 +1813,7 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
   border-radius: 6px;
   padding: 12px 16px;
   overflow-x: auto;
+  position: relative;   /* clips .sr-only text, as in the scrolling tables */
   font-family: var(--font-mono);
   font-size: 0.875em;   /* relative (was fixed 13px) so code scales with the body */
   line-height: 1.45;
@@ -2042,7 +2045,7 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
 /* The viewport scrolls a wide (white-space:pre) code line, so it stays within the box
    instead of overflowing the page -- the container itself keeps overflow:visible so the
    hover tooltip can escape. (No custom scrollbar here, so this is unconditional.) */
-.code-select .viewport { width: 100%; display: block; overflow-x: auto; }
+.code-select .viewport { width: 100%; display: block; overflow-x: auto; position: relative; }
 .code-select .code {
   display: block; overflow: visible; padding: 0 0 0 2px; width: fit-content;
   white-space: pre;
@@ -2160,6 +2163,7 @@ code:empty { display: none; }
   width: max-content;
   max-width: 100%;
   overflow-x: auto;
+  position: relative;   /* else absolute .sr-only text in a wide row escapes the scroll clip and widens the page */
   border-collapse: collapse;
   margin: 1.25rem 0;
   font-size: 0.95rem;
@@ -2181,10 +2185,7 @@ code:empty { display: none; }
 .wiki-content table:not(.toc):not(.storage-table):not(.comparison-table) tbody tr:nth-child(even) td {
   background: color-mix(in srgb, var(--surface) 55%, var(--bg));
 }
-/* .sr-only is absolute: without a positioned ancestor inside the scrolling box, its text at the far
-   end of a wide row escapes the scroll clip and widens the page. :where() = overrides no position. */
-:where(.wiki-content :is(table, pre) :has(> .sr-only)) { position: relative; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; position: relative; }
 /* Mobile: an in-cell floated image renders WIDER when its load is blocked (a broken image takes its
    attr width, uncapped) than when loaded (scaled to the column by max-width:100%). Under auto
    table-layout the wider broken box grows its column and rewraps the text, reflowing the table by
@@ -3387,7 +3388,8 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
 /* Balanced ~48% image column + ONE uniform 16:9 box (object-fit:cover): every alternating row gets
    the same image WIDTH and HEIGHT, so the rows line up into a clean grid (production image-text row look). A
    bare 40% column at each image's natural aspect read small + ragged (asymmetrical). */
-.left-right-image-text > .image { flex: 0 0 48%; max-width: 48%; }
+/* The cell holds the picture's 16:9 space: WebKit collapses a failed image with an empty alt. */
+.left-right-image-text > .image { flex: 0 0 48%; max-width: 48%; aspect-ratio: 16 / 9; }
 .left-right-image-text > .image img {
   width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover;
   display: block; border-radius: 6px;
@@ -4276,7 +4278,7 @@ sup.reference:target {
   /* phone: one-card-wide horizontal scroll-snap carousel instead of a cramped 1-col stack. */
   .endorsement-grid {
     grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%;
-    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 7%;
+    overflow-x: auto; position: relative; scroll-snap-type: x mandatory; scroll-padding: 0 7%;
     -webkit-overflow-scrolling: touch; padding-bottom: 0.4rem;
   }
   .endorsement-card { scroll-snap-align: center; }
@@ -5168,7 +5170,7 @@ html.client-js .tab-content-controller .tcc-title {
    in-article OS-chooser and the special-page .mn-special bar keep wrapping. Thin scrollbar
    tinted for the dark band. --- */
 .section-download .mininav.mn-switcher > ul {
-  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; position: relative;
   /* Center the tab row over the centered card grid + centered band heading (operator: the
      left-flush pills looked detached from the centered content). `safe center`, not plain
      `center`: when the labels DO overflow (long i18n strings / 200% font -- the #7A scroll
@@ -5928,7 +5930,7 @@ body.mini-modal-active { overflow: hidden; }
 .wiki-content table caption .expand-table-button:hover { background: var(--border); color: var(--fg); }
 .table-expand-modal .content { max-width: 95vw; }
 /* strip wiki-content's reading-column cap so the cloned table uses the full modal width */
-.table-expand-modal .table-wrapper { overflow-x: auto; max-width: none; margin: 0; padding: 0; }
+.table-expand-modal .table-wrapper { overflow-x: auto; position: relative; max-width: none; margin: 0; padding: 0; }
 
 /* Gallery lightbox (#126): a full-viewport image viewer with prev/next chevrons, reusing the
    .mini-modal base (backdrop + Escape/X close). The card chrome is dropped -- the content box
