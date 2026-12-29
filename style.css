@@ -1825,7 +1825,7 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
 .code-select {
   display: inline-block; background: var(--surface); border-radius: 7px;
   box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.05); border: 1px solid var(--border);
-  padding: 5px 13px 0 40px; position: relative; max-width: 100%; vertical-align: middle;
+  padding: 5px 13px 0 42px; position: relative; max-width: 100%; vertical-align: middle;
   min-height: 31px; overflow: auto;
   font-family: var(--font-mono); font-size: 13px; color: var(--link); line-height: 1.6em;
   /* pre (single line) + overflow:auto so the FIRST-PAINT box is the SAME single-line height as the
@@ -1848,7 +1848,7 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
    link URL) would push the box past its max-width:100% and overflow a phone. overflow-wrap:
    anywhere lowers the box's min-content width so max-width:100% wins and the URL wraps. */
 .code-select.js-fully-loaded {
-  overflow: visible; padding-left: 40px; white-space: pre-wrap; overflow-wrap: anywhere;
+  overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 /* Centred over its code-select, sized to ONE-LINE content (width:max-content) and capped at the
    viewport. max-content is load-bearing: without it, wrapping collapses the tooltip to the narrow
@@ -2033,7 +2033,7 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
   cursor: pointer; display: inline-block; background: none; border: none; margin: 0;
   padding: 0; -webkit-appearance: none; appearance: none;
 }
-.code-select:not([data-button-image-src]) > .cbutton {
+.code-select > .cbutton:not(.cbutton-logo) {
   position: absolute; left: 8px; top: 2px; height: 25px; width: 27px; text-align: center;
   padding-top: 4px; border-radius: 5px; color: #5594c7; font-size: 16px;
 }
@@ -2044,11 +2044,25 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
    hover tooltip can escape. (No custom scrollbar here, so this is unconditional.) */
 .code-select .viewport { width: 100%; display: block; overflow-x: auto; position: relative; }
 .code-select .code {
-  display: block; overflow: visible; padding: 0 0 0 2px; width: fit-content;
+  display: block; overflow: visible; width: fit-content;
   white-space: pre;
 }
-.code-select.inline-style .code, .code-select.inline-style { width: auto; white-space: unset; }
-.code-select.breaklines-style .code { white-space: pre-line; }
+/* The variants apply to the box before app.js enriches it, too: that runs late, and a box that
+   changes its size then moves the content below it, away from a #fragment jump. break-word, not
+   anywhere: a table column must not shrink to single letters. */
+.code-select.inline-style .code, .code-select.inline-style {
+  width: auto; white-space: unset; overflow-wrap: break-word;
+}
+.code-select.breaklines-style .code, .code-select.breaklines-style {
+  width: auto; white-space: pre-line; overflow-wrap: break-word;
+}
+/* The logo button of a plain box stands on its own line; hold its place until app.js adds it.
+   client-js: without script no button comes. */
+.code-select:not(.cs-image) > .cbutton-logo { display: block; }
+.code-select:not(.cs-image) > .cbutton-logo > .cbutton-img { max-width: none; }
+.client-js .code-select[data-button-image-src]:not([data-button-image-src=""], .cs-image, .js-fully-loaded)::before {
+  content: ""; display: block; width: 40px; height: 40px;
+}
 /* Build-time syntax highlighting (Pygments token classes; codeselect lang=). Class-based,
    themed via --hl-* tokens so contrast holds in light AND dark; no inline style, no JS,
    strict-CSP 'self'. Only a .code-highlighted block carries token spans; its base text goes
@@ -2230,10 +2244,11 @@ code:empty { display: none; }
    already running, or that a background tab has yet to make, would miss its target. The rail
    takes the table's place at the end of the 1.25rem margin (app.js zeroes the table's own), gives
    its height back through the negative margin, and is drawn inside that margin. 1.25rem (20px)
-   holds every platform's scrollbar. */
+   holds every platform's scrollbar. !important: boxes and tabs reset the margin of their
+   :first-child, which the rail becomes; the table's own margin outranks those resets. */
 .table-scroll-top {
   overflow-x: scroll; overflow-y: hidden;
-  height: 1.25rem; margin: 1.25rem 0 -1.25rem; transform: translateY(-100%);
+  height: 1.25rem; margin: 1.25rem 0 -1.25rem !important; transform: translateY(-100%);
 }
 .table-scroll-top > div { height: 1px; }
 /* status/comparison cells: prod colors {{Yes}}/{{No}} (and ad-hoc {{Green}}/{{Red}}/
