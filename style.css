@@ -2338,7 +2338,7 @@ code:empty { display: none; }
      margin). Wide children (code <pre>, tables) keep their own overflow-x:auto -> they SCROLL inside
      the narrower box, never clipped and never widening it. The cap only bites on wide viewports; a
      phone box is already < 100vw. Tab-widget panels opt out just below. */
-  max-width: calc(66ch + 2.75rem);
+  max-width: calc(66ch + 2.75rem); max-width: calc(round(down, 66ch, 1px) + 2.75rem);
 }
 /* Opt OUT of the box measure cap -- keep the full column:
    - the tab WIDGET, both levels: a panel (.tcc-section) and its controller
@@ -3233,7 +3233,7 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
    presentation stays decoupled from the crawler directive. */
 .wiki-content .lead-p,
 .wiki-content .page-lead > p {
-  font-size: 1.25rem; line-height: 1.5; color: var(--fg); max-width: 66ch;
+  font-size: 1.25rem; line-height: 1.5; color: var(--fg); max-width: 66ch; max-width: round(down, 66ch, 1px);
   margin: 0 0 0.85em;
 }
 /* Rhythm: title->lead is the title's 25px bottom margin; lead->TOC/first element is 1.5em (on the
@@ -3247,7 +3247,7 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
    capped by the global `.wiki-content p`. The direct `> p` (0,3,1) beats .info-box.has-icon>* (0,2,0)
    and leaves nested table/list/media <p> to the body's own max-width:none exceptions. */
 .wiki-content .info-box.has-icon > p {
-  max-width: 66ch;
+  max-width: 66ch; max-width: round(down, 66ch, 1px);
 }
 @media (max-width: 600px) {
   /* Lead steps down to 18px on small screens; body stays 16px. */
@@ -3296,15 +3296,15 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
    ~66ch column the other section bodies use -- full-width centered lines read too long. Prose
    stays centered; a feature list reads as a normal left-aligned bulleted list in that centered
    column, matching the other homepage lists. */
-.page-home .cv-section .align-center > p { max-width: 66ch; margin-inline: auto; }
-.page-home .cv-section .align-center > :is(ul, ol) { max-width: 66ch; margin-inline: auto; text-align: left; }
+.page-home .cv-section .align-center > p { max-width: 66ch; max-width: round(down, 66ch, 1px); margin-inline: auto; }
+.page-home .cv-section .align-center > :is(ul, ol) { max-width: 66ch; max-width: round(down, 66ch, 1px); margin-inline: auto; text-align: left; }
 /* Homepage content sections: a centered <h2> (set below) over a LEFT-anchored 66ch body reads as
    two different alignments. Put each section body in a centered max-width column, left-aligned
    inside for readability. The Download band's body is nested in .section-download (a div, not
    a direct p/ul/ol/dl
    child), so the `>` combinator leaves it untouched; at phone width 66ch exceeds the viewport, so
    the cap collapses to full-width left-aligned -- no mobile change. */
-.page-home .cv-section > :is(p, ul, ol, dl) { max-width: 66ch; margin-inline: auto; }
+.page-home .cv-section > :is(p, ul, ol, dl) { max-width: 66ch; max-width: round(down, 66ch, 1px); margin-inline: auto; }
 /* Homepage "Kicksecure gives you" checklist box: the post-intro gap rule (.post-intro-p + *)
    gives it a 1.5em top while its own margin is 1.25rem, so it renders ~4px top-heavy. Match them. */
 .page-home .post-intro-p + .explainer { margin-top: 1.25rem; }
