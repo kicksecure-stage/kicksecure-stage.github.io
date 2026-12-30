@@ -117,14 +117,13 @@
   // the rest of the page. Idempotent when the pre-paint did run.
   // Runs immediately (not deferred to DOMContentLoaded) to minimize any flash.
   function applyStoredTheme() {
-    try {
-      var t = localStorage.getItem(LS_THEME);
-      var root = document.documentElement;
-      if (t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches))
-        root.setAttribute("data-theme", "dark");
-      else if (t === "light")
-        root.setAttribute("data-theme", "light");
-    } catch (err) {}
+    var t = null;
+    try { t = localStorage.getItem(LS_THEME); } catch (err) {}
+    var root = document.documentElement;
+    if (t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches))
+      root.setAttribute("data-theme", "dark");
+    else if (t === "light")
+      root.setAttribute("data-theme", "light");
   }
   applyStoredTheme();
 

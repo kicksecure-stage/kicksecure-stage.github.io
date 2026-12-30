@@ -318,8 +318,9 @@ img.media-figure[width][height] { contain: size; }   /* [width][height]: see .me
 img.media-sized:not(.media-figure) { overflow: hidden; display: inline-block; }
 img.media-sized:not(.media-figure)[width][height] { contain: size; }
 /* In a table cell: a percentage max-width lets the column squeeze the image far below its size (a
-   100px QR code to 20px), and only while it is loaded. A length does not. */
-.wiki-content :is(td, th) img.media-sized { max-width: calc(100vw - 4rem); }
+   100px QR code to 20px), and only while it is loaded. A length does not. Tables with a layout of
+   their own are left out; :where() keeps the specificity. */
+.wiki-content :where(table:not(.toc, .storage-table, .comparison-table)) :is(td, th) img.media-sized { max-width: calc(100vw - 4rem); }
 /* A DEFAULT-sized content image (no author |width|, so media.py tags no .media-sized, and not a
    standalone-figure .media-figure) still carries baked [width][height] dims but renders inline --
    where contain:size is inert, so a blocked/broken image collapses to the 300x150 broken-img
