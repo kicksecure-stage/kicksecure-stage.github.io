@@ -482,7 +482,8 @@
       var ctrl = sec.closest(".tab-content-controller");
       if (!ctrl) continue;
       var secs = tabSections(ctrl);
-      chooseTab(ctrl, Array.prototype.indexOf.call(secs, sec));
+      var idx = Array.prototype.indexOf.call(secs, sec);
+      if (idx >= 0) chooseTab(ctrl, idx);   // -1: a section that is not a tab of this controller
     }
     // the target's tab(s) are now active + laid out, so scroll to it (no content-visibility estimate)
     if (el.scrollIntoView) el.scrollIntoView({ block: "start" });

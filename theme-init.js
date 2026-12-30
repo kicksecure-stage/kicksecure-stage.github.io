@@ -15,10 +15,11 @@
   "use strict";
   try {
     var d = document.documentElement;
+    // JS on -> CSS hides .show-for-nojs-only (pre-paint, no flash of the no-JS fallback).
+    // First: localStorage throws when the browser blocks storage.
+    d.classList.add("client-js");
     var L = localStorage;
     var t = L.getItem("theme");
-    // JS on -> CSS hides .show-for-nojs-only (pre-paint, no flash of the no-JS fallback).
-    d.classList.add("client-js");
     if (t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches))
       d.setAttribute("data-theme", "dark");
     if (L.getItem("legal-agreement-banner-dismissed") === "1")
