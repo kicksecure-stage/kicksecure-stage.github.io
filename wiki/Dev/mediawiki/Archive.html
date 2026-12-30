@@ -35,9 +35,9 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16181b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Kicksecure">
-<link rel="mw-search-index" href="../../../search-index.min.json?h=9976714f">
+<link rel="mw-search-index" href="../../../search-index.min.json?h=92d9bca5">
 <link rel="mw-page-previews" href="../../../page-previews.min.json?h=50950980">
-<link rel="mw-fulltext-manifest" href="../../../search/fulltext-manifest.min.json?h=c20821de">
+<link rel="mw-fulltext-manifest" href="../../../search/fulltext-manifest.min.json?h=1fa641da">
 <link rel="preload" as="image" fetchpriority="high" href="../../../media/thumb/Flyin-donate-promo.jpg-600.avif?h=aa8079fb" imagesrcset="../../../media/thumb/Flyin-donate-promo.jpg-300.avif?h=aa8079fb 300w, ../../../media/thumb/Flyin-donate-promo.jpg-600.avif?h=aa8079fb 600w, ../../../media/thumb/Flyin-donate-promo.jpg-900.avif?h=aa8079fb 900w" imagesizes="300px">
 </head>
 <body class="site-kicksecure">
@@ -160,8 +160,9 @@ and THEN fires ext-preview again to catch the newly titled links</li>
 <li>It seems that there has been an huge change in the way this
 extension works.</li>
 <li>For example in <i class="fa-brands fa-github" aria-hidden="true"></i> <a href="https://github.com/wikimedia/mediawiki-extensions-Popups/commit/a5d4bec8fdf7aa1397cf1d15db224808dcb85199">this
-old commit</a><sup class="ext-link-to-archive has-sibling" title="Link to archived version of github.com/wikimedia/mediawiki-extensions-Popups/commit/a5d4bec8fdf7aa1397cf1d15db224808dcb85199 on web.archive.org"><a rel="noreferrer noopener" target="_blank" href="https://web.archive.org/web/https://github.com/wikimedia/mediawiki-extensions-Popups/commit/a5d4bec8fdf7aa1397cf1d15db224808dcb85199" aria-label="Archived version of github.com/wikimedia/mediawiki-extensions-Popups/commit/a5d4bec8fdf7aa1397cf1d15db224808dcb85199 on web.archive.org"><img src="../../../ia-archive-logo.webp" width="14" height="16" alt="" class="ia-archive-icon" loading="lazy" decoding="async" aria-hidden="true" /></a></sup> you can see they us <code>.find( 'a[href][title]:not(' + mw.popups.IGNORE_CLASSES.join(', ') + ')' )</code>. Now
-they have some abstract selector stuff, it seems this is in <i class="fa-brands fa-github" aria-hidden="true"></i> <a href="https://github.com/wikimedia/mediawiki-extensions-Popups/blob/master/src/preview/model.js">this
+old commit</a><sup class="ext-link-to-archive has-sibling" title="Link to archived version of github.com/wikimedia/mediawiki-extensions-Popups/commit/a5d4bec8fdf7aa1397cf1d15db224808dcb85199 on web.archive.org"><a rel="noreferrer noopener" target="_blank" href="https://web.archive.org/web/https://github.com/wikimedia/mediawiki-extensions-Popups/commit/a5d4bec8fdf7aa1397cf1d15db224808dcb85199" aria-label="Archived version of github.com/wikimedia/mediawiki-extensions-Popups/commit/a5d4bec8fdf7aa1397cf1d15db224808dcb85199 on web.archive.org"><img src="../../../ia-archive-logo.webp" width="14" height="16" alt="" class="ia-archive-icon" loading="lazy" decoding="async" aria-hidden="true" /></a></sup> you can see they us
+<code>.find( &#x27;a[href][title]:not(&#x27; + mw.popups.IGNORE_CLASSES.join(&#x27;, &#x27;) + &#x27;)&#x27; )</code>. Now they have some
+abstract selector stuff, it seems this is in <i class="fa-brands fa-github" aria-hidden="true"></i> <a href="https://github.com/wikimedia/mediawiki-extensions-Popups/blob/master/src/preview/model.js">this
 file</a><sup class="ext-link-to-archive has-sibling" title="Link to archived version of github.com/wikimedia/mediawiki-extensions-Popups/blob/master/src/preview/model.js on web.archive.org"><a rel="noreferrer noopener" target="_blank" href="https://web.archive.org/web/https://github.com/wikimedia/mediawiki-extensions-Popups/blob/master/src/preview/model.js" aria-label="Archived version of github.com/wikimedia/mediawiki-extensions-Popups/blob/master/src/preview/model.js on web.archive.org"><img src="../../../ia-archive-logo.webp" width="14" height="16" alt="" class="ia-archive-icon" loading="lazy" decoding="async" aria-hidden="true" /></a></sup>, look for <code>function createModel</code></li>
 <li>For the two reasons (1) It seems that in the past only href+title
 links were considered and (2) this seems to be the case today - so Dev
@@ -190,9 +191,10 @@ normal and looks decent in case of overwidth</li>
 <ol>
 <li>wikitable replace informal caption "table: etc" per regexp to
 wikitable caption ("|+" caption line in wikitable). Only lines directly
-before a wikitable, starting with <code>'''Table:</code>, are
-considered valid. The caption should also start wie "Table" (which might
-be wrapped in a span to style it differently then the rest)</li>
+before a wikitable, starting with
+<code>&#x27;&#x27;&#x27;Table:</code>, are considered valid.
+The caption should also start wie "Table" (which might be wrapped in a
+span to style it differently then the rest)</li>
 <li>take away all style="background-color: #fff;text-align: center" etc
 in class="wikitable" line</li>
 <li>after that search all tables that have no caption and give the list
@@ -211,20 +213,21 @@ table. bold and italic would be good for the font</li>
 <li>Removed all scroll-table mentions (old solution that was not removed
 yet)</li>
 <li>remove all style attributes from wikitable
-<code>\{\|[ \t]*class="wikitable"[^\r\n]*[\r\n]+([^|+][^\r\n]*)</code> with
-<code>{| class="wikitable"</code></li>
-<li>replace informal with formal caption <code>('''Table:[^\r\n]*)[[:space:]]+([ \t]*\{\|[ \t]*class="wikitable"[ \t]*)</code>
-with <code>$2\n|+ $1\n</code></li>
-<li>remove <code>'''Table:'''</code> prefix on Kicksecure and
-Whonix <code>\|\+[[:space:]]*'''[[:space:]]*Table[[:space:]]*:[[:space:]]*'''</code> with
-<code>|+</code></li>
-<li>Manual fixing of <code>'''Table</code> for not caught
-tables &#168;10 Kicksecure, ~20 (Whonix)</li>
+<code>\{\|[ \t]*class=&quot;wikitable&quot;[^\r\n]*[\r\n]+([^|+][^\r\n]*)</code> with
+<code>{| class=&quot;wikitable&quot;</code></li>
+<li>replace informal with formal caption
+<code>(&#x27;&#x27;&#x27;Table:[^\r\n]*)[[:space:]]+([ \t]*\{\|[ \t]*class=&quot;wikitable&quot;[ \t]*)</code> with
+<code>$2\n|+ $1\n</code></li>
+<li>remove <code>&#x27;&#x27;&#x27;Table:&#x27;&#x27;&#x27;</code> prefix on
+Kicksecure and Whonix <code>\|\+[[:space:]]*&#x27;&#x27;&#x27;[[:space:]]*Table[[:space:]]*:[[:space:]]*&#x27;&#x27;&#x27;</code>
+with <code>|+</code></li>
+<li>Manual fixing of <code>&#x27;&#x27;&#x27;Table</code>
+for not caught tables &#168;10 Kicksecure, ~20 (Whonix)</li>
 <li>All changes were manually reaffirmed via recent changes (to prevent
 page breaking syntax mistakes)</li>
 </ul></li>
 <li>Now admin can search no-caption tables (irregular or not named at
-all) with regexp: <code>\{\|[ \t]*class="wikitable"[^\r\n]*[\r\n]+([^|+][^\r\n]*)</code></li>
+all) with regexp: <code>\{\|[ \t]*class=&quot;wikitable&quot;[^\r\n]*[\r\n]+([^|+][^\r\n]*)</code></li>
 <li>New examples created in wikitext for table expand</li>
 <li>new Styling of table caption was done</li>
 <li>re-positioning of expand-table-button and re-styling. Button moved
@@ -927,10 +930,10 @@ is about. Also the colors aren't great.</li>
 <ul>
 <li>When viewing
 <img src="../../../media/Whonix-logo-icon.svg.png.avif?h=ab473ee7" width="1601" height="1601" srcset="../../../media/thumb/Whonix-logo-icon.svg.png-160.avif?h=ab473ee7 160w, ../../../media/thumb/Whonix-logo-icon.svg.png-240.avif?h=ab473ee7 240w, ../../../media/thumb/Whonix-logo-icon.svg.png-360.avif?h=ab473ee7 360w, ../../../media/thumb/Whonix-logo-icon.svg.png-480.avif?h=ab473ee7 480w, ../../../media/thumb/Whonix-logo-icon.svg.png-600.avif?h=ab473ee7 600w, ../../../media/thumb/Whonix-logo-icon.svg.png-720.avif?h=ab473ee7 720w, ../../../media/thumb/Whonix-logo-icon.svg.png-1080.avif?h=ab473ee7 1080w, ../../../media/thumb/Whonix-logo-icon.svg.png-1440.avif?h=ab473ee7 1440w, ../../../media/Whonix-logo-icon.svg.png.avif?h=ab473ee7 1601w" sizes="auto, (max-width: 480px) calc(100vw - 32px), (max-width: 960px) calc(100vw - 24px), 936px" alt="Whonix wiki" class="link-icon" loading="lazy" decoding="async" />
-<a target="_blank" href="https://www.whonix.org/wiki/Comparison_with_Others" class="external template-extlink" rel="noreferrer noopener">Comparison with Others</a><sup class="ext-link-to-archive has-sibling" title="Link to archived version of www.whonix.org/wiki/Comparison_with_Others on web.archive.org"><a rel="noreferrer noopener" target="_blank" href="https://web.archive.org/web/https://www.whonix.org/wiki/Comparison_with_Others" aria-label="Archived version of www.whonix.org/wiki/Comparison_with_Others on web.archive.org"><img src="../../../ia-archive-logo.webp" width="14" height="16" alt="" class="ia-archive-icon" loading="lazy" decoding="async" aria-hidden="true" /></a></sup> <a aria-label="Onion service: dds6qkxpwdeubwucdiaord2xgbbeyds25rbsgr73tbfpqpt4a6vjwsyd.onion wiki Comparison with Others" class="onion-link" target="_blank" rel="noreferrer noopener" href="http://dds6qkxpwdeubwucdiaord2xgbbeyds25rbsgr73tbfpqpt4a6vjwsyd.onion/wiki/Comparison_with_Others" ><img class="link-icon" src="../../../brand-onion.webp" width="16" height="16" alt="Onion service" loading="lazy" decoding="async" /></a> on mobile it is not obvious that one can scroll the
-the right. Maybe a scroll button would help? Doesn't need to be
-necessarily a scroll button. Also a different table style might be a
-better solution.</li>
+<a target="_blank" href="https://www.whonix.org/wiki/Comparison_with_Others" class="external template-extlink" rel="noreferrer noopener">Comparison with Others</a><sup class="ext-link-to-archive has-sibling" title="Link to archived version of www.whonix.org/wiki/Comparison_with_Others on web.archive.org"><a rel="noreferrer noopener" target="_blank" href="https://web.archive.org/web/https://www.whonix.org/wiki/Comparison_with_Others" aria-label="Archived version of www.whonix.org/wiki/Comparison_with_Others on web.archive.org"><img src="../../../ia-archive-logo.webp" width="14" height="16" alt="" class="ia-archive-icon" loading="lazy" decoding="async" aria-hidden="true" /></a></sup> <a aria-label="Onion service: dds6qkxpwdeubwucdiaord2xgbbeyds25rbsgr73tbfpqpt4a6vjwsyd.onion wiki Comparison with Others" class="onion-link" target="_blank" rel="noreferrer noopener" href="http://dds6qkxpwdeubwucdiaord2xgbbeyds25rbsgr73tbfpqpt4a6vjwsyd.onion/wiki/Comparison_with_Others" ><img class="link-icon" src="../../../brand-onion.webp" width="16" height="16" alt="Onion service" loading="lazy" decoding="async" /></a> on mobile it is not obvious that
+one can scroll the the right. Maybe a scroll button would help? Doesn't
+need to be necessarily a scroll button. Also a different table style
+might be a better solution.</li>
 </ul></li>
 </ul>
 <ul>
@@ -991,7 +994,8 @@ mw.loader seems to load our scripts asynchronously</li>
 </ol>
 <h4 class="hvis3" id="Wiki_Js_Loader_Usage">Wiki Js Loader Usage<span class="heading-actions"><span class="mw-editsection"><a href="https://github.com/org-ai-assisted/kicksecure-wiki-backup/blob/master/Dev%252Fmediawiki%252FArchive.mw#L545" target="_blank" rel="noopener noreferrer nofollow" aria-label="Edit the Wiki Js Loader Usage section on the wiki source" title="Edit the Wiki Js Loader Usage section"><i class="fa-solid fa-pencil" aria-hidden="true"></i></a></span><span class="share-tooltip" data-anchor="Wiki_Js_Loader_Usage" data-sh-direct="https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Wiki_Js_Loader_Usage" data-sh-u="https%3A%2F%2Fwww.kicksecure.com%2Fwiki%2FDev%2Fmediawiki%2FArchive%23Wiki_Js_Loader_Usage" data-sh-t="Wiki%20Js%20Loader%20Usage" data-sh-aria="Wiki Js Loader Usage" data-sh-wiki="[[Dev/mediawiki/Archive#Wiki_Js_Loader_Usage|Wiki Js Loader Usage]]" data-sh-md="[Wiki Js Loader Usage](https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Wiki_Js_Loader_Usage)" data-sh-phpbb="[url=https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Wiki_Js_Loader_Usage]Wiki Js Loader Usage[/url]"><button type="button" class="headline-anchor" aria-haspopup="dialog" aria-expanded="false" aria-label="Copy or share a link to the Wiki Js Loader Usage section"><i class="fa-solid fa-share-nodes"></i></button><span class="menu-wrapper"><button type="button" class="menu-close popover-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><span class="menu"><span class="menu-headline"><i class="fa-solid fa-share-nodes"></i> Copy or share this direct link!</span><span class="code-select" tabindex="0" data-code="https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Wiki_Js_Loader_Usage">https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Wiki_Js_Loader_Usage</span></span></span></span></span></h4>
 <p>1. All JS files which either have dependencies or are dependencies
-for others should be wrapped into <span tabindex="0" class="code-select code-highlighted" data-code="window.wikiJsLoader.register( &#x27;NameOfThisFileWithoutDotJs&#x27;, [&#x27;ModuleDepedency1&#x27;,&#x27;ModuleDepedency1&#x27;], false, function() {
+for others should be wrapped into
+<span tabindex="0" class="code-select code-highlighted" data-code="window.wikiJsLoader.register( &#x27;NameOfThisFileWithoutDotJs&#x27;, [&#x27;ModuleDepedency1&#x27;,&#x27;ModuleDepedency1&#x27;], false, function() {
 ...
 });">window.wikiJsLoader.register<span class="o">(</span><span class="w"> </span><span class="s1">&#39;NameOfThisFileWithoutDotJs&#39;</span>,<span class="w"> </span><span class="o">[</span><span class="s1">&#39;ModuleDepedency1&#39;</span>,<span class="s1">&#39;ModuleDepedency1&#39;</span><span class="o">]</span>,<span class="w"> </span>false,<span class="w"> </span><span class="k">function</span><span class="o">()</span><span class="w"> </span><span class="o">&#123;</span>
 ...
@@ -1401,9 +1405,10 @@ Search engine index no. 2[/url]"><button type="button" class="headline-anchor" a
 <blockquote><p>Section editing is a default feature of MediaWiki but can be disabled
 in a number of ways [...] #disable section edit links for anonymous
 viewers : $wgDefaultUserOptions ['editsection'] = false; [...] The Magic
-word <code>__NOEDITSECTION__</code> can be used to hide all section
-edit links on a particular page. [...] In Vector and other skins, the
-section link has the following CSS class: .mw-editsection</p></blockquote></li>
+word <code>__NOEDITSECTION__</code> can be used to
+hide all section edit links on a particular page. [...] In Vector and
+other skins, the section link has the following CSS class:
+.mw-editsection</p></blockquote></li>
 <li><a href="https://www.freshegg.co.uk/seo/how-does-google-treat-hidden-content/#">https://www.freshegg.co.uk/seo/how-does-google-treat-hidden-content/#<span class="sr-only">: www.freshegg.co.uk seo how-does-google-treat-hidden-content</span></a><sup class="ext-link-to-archive has-sibling" title="Link to archived version of www.freshegg.co.uk/seo/how-does-google-treat-hidden-content/ on web.archive.org"><a rel="noreferrer noopener" target="_blank" href="https://web.archive.org/web/https://www.freshegg.co.uk/seo/how-does-google-treat-hidden-content/#" aria-label="Archived version of www.freshegg.co.uk/seo/how-does-google-treat-hidden-content/ on web.archive.org"><img src="../../../ia-archive-logo.webp" width="14" height="16" alt="" class="ia-archive-icon" loading="lazy" decoding="async" aria-hidden="true" /></a></sup>:~:text=In%20general%2C%20Google%20will%20not,command%20within%20a%20search%20snippet.
 <blockquote><p>In general, Google will not display or highlight text that is hidden
 from initial view using the display</p></blockquote></li>
@@ -1509,7 +1514,8 @@ selects a filepath in an input:file field and therefore tells the
 browser. But it's different from a download prompt which is not
 accessible via Javascript</li>
 <li>This post <a href="https://stackoverflow.com/questions/41334881/detect-when-user-accepts-to-download-a-file">https://stackoverflow.com/questions/41334881/detect-when-user-accepts-to-download-a-file<span class="sr-only">: stackoverflow.com questions 41334881 detect-when-user-accepts-to-download-a-file</span></a><sup class="ext-link-to-archive has-sibling" title="Link to archived version of stackoverflow.com/questions/41334881/detect-when-user-accepts-to-download-a-file on web.archive.org"><a rel="noreferrer noopener" target="_blank" href="https://web.archive.org/web/https://stackoverflow.com/questions/41334881/detect-when-user-accepts-to-download-a-file" aria-label="Archived version of stackoverflow.com/questions/41334881/detect-when-user-accepts-to-download-a-file on web.archive.org"><img src="../../../ia-archive-logo.webp" width="14" height="16" alt="" class="ia-archive-icon" loading="lazy" decoding="async" aria-hidden="true" /></a></sup>
-has an excellent summary of our problem <blockquote><p>As i've found from years of maintaining download.js, there simply is
+has an excellent summary of our problem
+<blockquote><p>As i've found from years of maintaining download.js, there simply is
 no way to tell from JS (or likely in general, see below) what a user
 chooses to do with the download Open/Save dialog. It's a common feature
 request, and i've looked into it repeatedly over the years. I can say
@@ -2445,8 +2451,8 @@ are handled in MediaWiki since version 1.40.</li>
 <h3 class="hvis2" id="Reflist_Template">Reflist Template<span class="heading-actions"><span class="mw-editsection"><a href="https://github.com/org-ai-assisted/kicksecure-wiki-backup/blob/master/Dev%252Fmediawiki%252FArchive.mw#L1427" target="_blank" rel="noopener noreferrer nofollow" aria-label="Edit the Reflist Template section on the wiki source" title="Edit the Reflist Template section"><i class="fa-solid fa-pencil" aria-hidden="true"></i></a></span><span class="share-tooltip" data-anchor="Reflist_Template" data-sh-direct="https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Reflist_Template" data-sh-u="https%3A%2F%2Fwww.kicksecure.com%2Fwiki%2FDev%2Fmediawiki%2FArchive%23Reflist_Template" data-sh-t="Reflist%20Template" data-sh-aria="Reflist Template" data-sh-wiki="[[Dev/mediawiki/Archive#Reflist_Template|Reflist Template]]" data-sh-md="[Reflist Template](https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Reflist_Template)" data-sh-phpbb="[url=https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Reflist_Template]Reflist Template[/url]"><button type="button" class="headline-anchor" aria-haspopup="dialog" aria-expanded="false" aria-label="Copy or share a link to the Reflist Template section"><i class="fa-solid fa-share-nodes"></i></button><span class="menu-wrapper"><button type="button" class="menu-close popover-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><span class="menu"><span class="menu-headline"><i class="fa-solid fa-share-nodes"></i> Copy or share this direct link!</span><span class="code-select" tabindex="0" data-code="https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Reflist_Template">https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#Reflist_Template</span></span></span></span></span></h3>
 <ul>
 <li>This template displays a formatted list of references internally
-using the <code>&lt;references&gt;</code> tag with configurable
-columns.</li>
+using the <code>&lt;references&gt;</code> tag with
+configurable columns.</li>
 <li>The template is based on an older version of <a href="https://www.mediawiki.org/wiki/Template:Reflist">https://www.mediawiki.org/wiki/Template:Reflist<span class="sr-only">: www.mediawiki.org wiki Template:Reflist</span></a><sup class="ext-link-to-archive has-sibling" title="Link to archived version of www.mediawiki.org/wiki/Template:Reflist on web.archive.org"><a rel="noreferrer noopener" target="_blank" href="https://web.archive.org/web/https://www.mediawiki.org/wiki/Template:Reflist" aria-label="Archived version of www.mediawiki.org/wiki/Template:Reflist on web.archive.org"><img src="../../../ia-archive-logo.webp" width="14" height="16" alt="" class="ia-archive-icon" loading="lazy" decoding="async" aria-hidden="true" /></a></sup></li>
 <li><strong>Parameters</strong>
 <ul>
@@ -2470,14 +2476,16 @@ list-style-type CSS property directly. Overrides the style derived from
 <li><strong>refs | optional, string</strong> : Allows defining
 references directly within the template call instead of inline in the
 page text. Rarely used. Passes content directly to the
-<code>&lt;references&gt;</code> tag's <code>refs</code> attribute.</li>
+<code>&lt;references&gt;</code> tag's
+<code>refs</code> attribute.</li>
 </ul></li>
 <li><strong>Usage</strong>
 <ul>
 <li>The template must be placed <strong>after</strong> all
 <code>&lt;ref&gt;</code> tags.</li>
-<li>For complex pages, multiple <code>{{Reflist}}</code> calls
-with different groups are common.</li>
+<li>For complex pages, multiple
+<code>{{Reflist}}</code> calls with different
+groups are common.</li>
 </ul></li>
 </ul>
 <h3 class="hvis2" id="sd-start_(currently_retired)"><span id="sd-start_.28currently_retired.29"></span>sd-start (currently retired)<span class="heading-actions"><span class="mw-editsection"><a href="https://github.com/org-ai-assisted/kicksecure-wiki-backup/blob/master/Dev%252Fmediawiki%252FArchive.mw#L1441" target="_blank" rel="noopener noreferrer nofollow" aria-label="Edit the sd-start (currently retired) section on the wiki source" title="Edit the sd-start (currently retired) section"><i class="fa-solid fa-pencil" aria-hidden="true"></i></a></span><span class="share-tooltip" data-anchor="sd-start_(currently_retired)" data-sh-direct="https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#sd-start_(currently_retired)" data-sh-u="https%3A%2F%2Fwww.kicksecure.com%2Fwiki%2FDev%2Fmediawiki%2FArchive%23sd-start_%28currently_retired%29" data-sh-t="sd-start%20%28currently%20retired%29" data-sh-aria="sd-start (currently retired)" data-sh-wiki="[[Dev/mediawiki/Archive#sd-start_(currently_retired)|sd-start (currently retired)]]" data-sh-md="[sd-start (currently retired)](https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#sd-start_%28currently_retired%29)" data-sh-phpbb="[url=https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#sd-start_%28currently_retired%29]sd-start (currently retired)[/url]"><button type="button" class="headline-anchor" aria-haspopup="dialog" aria-expanded="false" aria-label="Copy or share a link to the sd-start (currently retired) section"><i class="fa-solid fa-share-nodes"></i></button><span class="menu-wrapper"><button type="button" class="menu-close popover-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><span class="menu"><span class="menu-headline"><i class="fa-solid fa-share-nodes"></i> Copy or share this direct link!</span><span class="code-select" tabindex="0" data-code="https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#sd-start_(currently_retired)">https://www.kicksecure.com/wiki/Dev/mediawiki/Archive#sd-start_(currently_retired)</span></span></span></span></span></h3>
