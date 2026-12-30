@@ -1774,7 +1774,9 @@
     });
     document.addEventListener("click", function (e) {
       if (!active) return;
-      if (e.target.classList.contains("underlay") || (e.target.closest && e.target.closest(".mm-close"))) {
+      // A link to a spot on this page (a footnote in an expanded table): the target is behind the modal.
+      if (e.target.classList.contains("underlay")
+          || (e.target.closest && e.target.closest('.mm-close, .mini-modal a[href^="#"]'))) {
         close();
       }
     });
