@@ -568,6 +568,9 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
    `.github-link-widget a` would clobber it. The min-width:0 lets the link shrink below its
    content width inside the flex widget so the wrap engages. */
 .github-link-widget > a { min-width: 0; overflow-wrap: anywhere; }
+/* The link's own box is a 24px tap target (WCAG 2.5.8); the negative margin keeps the pill's height.
+   A border, not padding: the list and paragraph link rules above set the padding of some pills. */
+.github-link-widget > a:not(.cell-link-solo) { border-block: 2px solid transparent; margin-block: -2px; }
 .github-link-widget .gh-ctx { color: var(--muted); }
 /* In a table cell the solo-pill anchor has a 24px min-width floor (`.cell-link-solo` below) and the
    cell shrinks to fit, so wrapping a long key breaks it char-by-char into a crushed column. Keep the
@@ -583,7 +586,8 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
    STANDALONE tap target, so it needs a >=24x24 CSS-px hit box -- the glyph keeps its small size,
    centred in the box. Sizing the ANCHOR (not the <img>) keeps the box >=24 even before the lazy
    icon loads, which is the real geometry an a11y tap-target check measures. */
-.onion-link {
+.onion-link,
+.extlink-icon {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 24px; min-height: 24px; vertical-align: middle;
 }
@@ -4853,7 +4857,9 @@ body.page-home { container-type: inline-size; }
    square ratio; the four variants below opt out (their cells are not square). */
 .gallery:not(.gallery-aspect):not(.thumb-gallery-style):not(.gallery-steps):not(.step-index) .thumb img { aspect-ratio: 1; overflow: hidden; }
 .gallery.gallery-aspect .thumb { aspect-ratio: auto; }
-.gallery .gallerytext { display: block; margin-top: 0.3rem; text-align: center; line-height: 1.3; min-height: 2.6em; }
+/* max-width + overflow-wrap: a long file name has no break point; it must wrap inside its cell, not
+   run into the neighbour captions. */
+.gallery .gallerytext { display: block; max-width: 100%; overflow-wrap: anywhere; margin-top: 0.3rem; text-align: center; line-height: 1.3; min-height: 2.6em; }
 /* a {{nowrap}} caption (e.g. the Architecture labels) must not force its tile wider than the
    uniform cell width above -- inside a gallery caption, let it wrap. */
 .gallery .gallerytext .nowrap { white-space: normal; }

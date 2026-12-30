@@ -355,6 +355,21 @@
     }
   }
 
+  // A tab the reader chose: also switch the controllers with the same linkid= to that tab number.
+  // A controller with fewer tabs stays as it is. One around ctrl does too: switching it could hide
+  // the tab that was just chosen.
+  function chooseTab(ctrl, idx) {
+    activateTab(ctrl, idx);
+    var linkid = ctrl.getAttribute("data-tcc-linkid");
+    if (!linkid) return;
+    var linked = document.querySelectorAll(".tab-content-controller[data-tcc-linkid]");
+    for (var i = 0; i < linked.length; i++) {
+      var other = linked[i];
+      if (other.getAttribute("data-tcc-linkid") !== linkid || other.contains(ctrl)) continue;
+      if (idx < tabSections(other).length) activateTab(other, idx);
+    }
+  }
+
   // Tab controllers: ENHANCE the SERVER-RENDERED mininav switcher. page.py _build_tab_switchers
   // already emitted the <ul> of <a class="tcc-tab" href="#id"> pills (icon + label, in their final
   // position), so this inserts NOTHING into the layout = zero hydration CLS. We add only the ARIA
@@ -399,7 +414,7 @@
           (function (idx, pill) {
             pill.addEventListener("click", function (e) {
               e.preventDefault();
-              activateTab(ctrl, idx);
+              chooseTab(ctrl, idx);
               // Anchor the URL to the chosen tab -- the pill's OWN href IS that (percent-encoded)
               // heading fragment, one deep link shared by tab clicks, TOC links and pasted #heading
               // URLs (all resolve via syncTabsFromHash). replaceState (not location.hash=, not
@@ -433,7 +448,7 @@
           }
           else if (k === "Home") next = 0;
           else if (k === "End") next = tabs.length - 1;
-          activateTab(ctrl, next);
+          chooseTab(ctrl, next);
           tabs[next].focus();
         });
         // Default to the server-marked active section (else the first); activateTab syncs the
@@ -467,7 +482,7 @@
       var ctrl = sec.closest(".tab-content-controller");
       if (!ctrl) continue;
       var secs = tabSections(ctrl);
-      activateTab(ctrl, Array.prototype.indexOf.call(secs, sec));
+      chooseTab(ctrl, Array.prototype.indexOf.call(secs, sec));
     }
     // the target's tab(s) are now active + laid out, so scroll to it (no content-visibility estimate)
     if (el.scrollIntoView) el.scrollIntoView({ block: "start" });
