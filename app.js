@@ -391,19 +391,41 @@
     }
   }
 
-  // A tab the reader chose: also switch the controllers with the same linkid= to that tab number.
-  // A controller with fewer tabs stays as it is. One around ctrl does too: switching it could hide
-  // the tab that was just chosen.
+  // The tab of `other` that belongs to tab idx of ctrl, or -1. A tab with linkid= is linked by this
+  // name only, whatever the number or order of the tabs; else linkid= on the controllers links by the
+  // number of the tab.
+  function linkedTab(ctrl, idx, other) {
+    var secs = tabSections(other);
+    var tabId = tabSections(ctrl)[idx].getAttribute("data-tcc-linkid");
+    if (tabId) {
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].getAttribute("data-tcc-linkid") === tabId) return i;
+      }
+      return -1;
+    }
+    var ctrlId = ctrl.getAttribute("data-tcc-linkid");
+    return ctrlId && other.getAttribute("data-tcc-linkid") === ctrlId && idx < secs.length ? idx : -1;
+  }
+
+  // A tab the reader chose: also switch the linked controllers. One without such a tab stays as it
+  // is. One around ctrl does too: switching it could hide the tab that was just chosen.
   function chooseTab(ctrl, idx) {
     activateTab(ctrl, idx);
-    var linkid = ctrl.getAttribute("data-tcc-linkid");
-    if (!linkid) return;
-    var linked = document.querySelectorAll(".tab-content-controller[data-tcc-linkid]");
-    for (var i = 0; i < linked.length; i++) {
-      var other = linked[i];
-      if (other.getAttribute("data-tcc-linkid") !== linkid || other.contains(ctrl)) continue;
-      if (idx < tabSections(other).length) activateTab(other, idx);
+    var others = document.querySelectorAll(".tab-content-controller");
+    for (var i = 0; i < others.length; i++) {
+      if (others[i].contains(ctrl)) continue;
+      var tab = linkedTab(ctrl, idx, others[i]);
+      if (tab >= 0) activateTab(others[i], tab);
     }
+  }
+
+  // chooseTab for a click or key: a linked controller further up can change its height, so scroll by
+  // that difference to keep the tab under the pointer.
+  function chooseTabInPlace(ctrl, idx) {
+    var top = ctrl.getBoundingClientRect().top;
+    chooseTab(ctrl, idx);
+    var moved = ctrl.getBoundingClientRect().top - top;
+    if (moved) window.scrollBy({ top: moved, behavior: "instant" });
   }
 
   // Tab controllers: ENHANCE the SERVER-RENDERED mininav switcher. page.py _build_tab_switchers
@@ -450,15 +472,16 @@
           (function (idx, pill) {
             pill.addEventListener("click", function (e) {
               e.preventDefault();
-              chooseTab(ctrl, idx);
+              chooseTabInPlace(ctrl, idx);
               // Anchor the URL to the chosen tab -- the pill's OWN href IS that (percent-encoded)
               // heading fragment, one deep link shared by tab clicks, TOC links and pasted #heading
               // URLs (all resolve via syncTabsFromHash). replaceState (not location.hash=, not
               // pushState) updates it without the scroll jump or back-button history spam.
               var frag = pill.getAttribute("href");
               if (frag && frag.charAt(0) === "#" && frag.length > 1) {
-                try { history.replaceState(null, "", frag); }
-                catch (e2) { location.hash = frag; }
+                // Browsers refuse too many calls in a row. The address then stays behind: setting
+                // location.hash instead would scroll, and its hashchange can undo a later click.
+                try { history.replaceState(null, "", frag); } catch (e2) {}
               }
             });
           })(j, a);
@@ -484,7 +507,7 @@
           }
           else if (k === "Home") next = 0;
           else if (k === "End") next = tabs.length - 1;
-          chooseTab(ctrl, next);
+          chooseTabInPlace(ctrl, next);
           tabs[next].focus();
         });
         // Default to the server-marked active section (else the first); activateTab syncs the
