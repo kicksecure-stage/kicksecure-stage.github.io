@@ -1774,11 +1774,16 @@
     });
     document.addEventListener("click", function (e) {
       if (!active) return;
-      // A link to a spot on this page (a footnote in an expanded table): the target is behind the modal.
-      if (e.target.classList.contains("underlay")
-          || (e.target.closest && e.target.closest('.mm-close, .mini-modal a[href^="#"]'))) {
+      if (e.target.classList.contains("underlay") || (e.target.closest && e.target.closest(".mm-close"))) {
         close();
       }
+    });
+    // A link to a spot on this page (a footnote in an expanded table): the target is behind the modal.
+    // On window, so that a handler that uses the click for something else has already cancelled it.
+    window.addEventListener("click", function (e) {
+      if (!active || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var a = e.target.closest(".mini-modal a[href]");
+      if (a && a.hash && a.href.split("#")[0] === location.href.split("#")[0]) close();
     });
     var triggers = document.querySelectorAll("[data-modal-open]");
     for (var i = 0; i < triggers.length; i++) {
