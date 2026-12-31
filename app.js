@@ -272,7 +272,10 @@
         }
         btn.addEventListener("click", function () {
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(markCopied, function () { selectNodeText(code); });
+            navigator.clipboard.writeText(text).then(markCopied, function () {
+              hideTip();   // a tap opened it, and no pointer leaves
+              selectNodeText(code);
+            });
           } else {
             selectNodeText(code);
             markCopied();
@@ -2913,7 +2916,11 @@
       var t = tip.querySelector(".headline-anchor");   // every share-tooltip carries one
       tip.classList.toggle("share-open", open);
       t.setAttribute("aria-expanded", open ? "true" : "false");
-      if (!open && tip.contains(document.activeElement)) document.activeElement.blur();
+      if (!open) {
+        if (tip.contains(document.activeElement)) document.activeElement.blur();
+        // An open copy hint would show again, without a pointer, when the window opens next.
+        tip.querySelectorAll(".tooltip2[popover]").forEach(function (hint) { hint.togglePopover(false); });
+      }
       // On reopen, clear any x-dismiss display override (see the .menu-close handler) so the
       // menu can show again.
       if (open) { var w = tip.querySelector(".menu-wrapper"); if (w) w.style.display = ""; }
