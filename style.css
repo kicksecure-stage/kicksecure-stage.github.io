@@ -893,6 +893,8 @@ body.site-whonix .site-logo-mark {
   /* Full-width dropped panel on phones/tablets: pin it across the article column. */
   .tools-menu {
     position: fixed; left: 8px; right: 8px; top: 52px; width: auto; max-width: none;
+    /* A fixed panel does not scroll with the page: what is below the screen is reachable only here. */
+    max-height: calc(100dvh - 60px); overflow-y: auto; overscroll-behavior: contain;
   }
 }
 @media (max-width: 480px) {
@@ -1854,34 +1856,27 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
 .code-select.js-fully-loaded {
   overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere;
 }
-/* Centred over its code-select, sized to ONE-LINE content (width:max-content) and capped at the
-   viewport. max-content is load-bearing: without it, wrapping collapses the tooltip to the narrow
-   52px copy-card container and renders it VERTICALLY (one char per line), overlapping + BLOCKING
-   the cards. Centring (not left:6px) keeps an edge card's toast on-screen without needing to wrap. */
+/* A native [popover] in the top layer, so no tab pane or share menu cuts it off. app.js showTip sets
+   left/top and --arrow-x and keeps it inside the screen. NO `display` here: it would show a closed one.
+   pointer-events:none -- it lies over neighbouring copy cards and must not block them. */
 .code-select .tooltip2 {
-  position: absolute; top: -39px; left: 50%; transform: translateX(-50%);
+  position: fixed; inset: auto; margin: 0; overflow: visible; pointer-events: none;
   background: var(--surface); color: var(--link);
-  border: 1px solid var(--link); padding: 6px 10px; border-radius: 6px; z-index: 1010;
-  font-weight: bold; font-size: 14px; display: none; white-space: nowrap;
-  font-family: Courier, monospace; width: max-content; max-width: calc(100vw - 16px); box-sizing: border-box;
-}
-@media (max-width: 480px) {
-  /* Hide the per-copy-card tooltip on a phone: it is wider than the 52px card and has nowhere to
-     sit (white-space wrapping it collapses to a vertical sliver that BLOCKS the cards). The global
-     "Copied." toast gives the copy feedback, and "Click = Copy" is a desktop hover hint. The URL
-     code-select's own tooltip (a wide code-select, centred over itself) is fine and stays. */
-  .code-select.cs-image .tooltip2 { display: none !important; }  /* beat .copied + :hover show states */
+  border: 1px solid var(--link); padding: 6px 10px; border-radius: 6px;
+  font-weight: bold; font-size: 14px; white-space: nowrap;
+  font-family: Courier, monospace; width: max-content; max-width: calc(100% - 16px); box-sizing: border-box;
 }
 .code-select .tooltip2::after {
-  content: " "; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border-width: 7px;
+  content: " "; position: absolute; top: 100%; left: var(--arrow-x); transform: translateX(-50%); border-width: 7px;
   border-style: solid; border-color: var(--link) transparent transparent transparent;
 }
+.code-select .tooltip2.tip-below::after { top: auto; bottom: 100%; scale: 1 -1; }
 .code-select .tooltip2 .copied { display: none; }
 .code-select .tooltip2 .hover { display: inline-block; }
 .code-select.copied .tooltip2 .copied { display: inline-block; }
 .code-select.copied .tooltip2 .hover { display: none; }
 .code-select.copied .tooltip2 {
-  display: inline-block; background: #07c007; border-color: #01b101; color: white;
+  background: #07c007; border-color: #01b101; color: white;
 }
 .code-select.copied .tooltip2::after { border-top-color: #00a400; }
 /* --- Donate page crypto panel. Production styles it via the retired kicksecure_css_page_donate
@@ -2032,7 +2027,6 @@ blockquote.quotation .blockquote-context img.author-image.logo-banner {
   font-size: 0.78rem; color: var(--muted); padding: 0.55rem 0.85rem;
 }
 .code-select .tooltip2 .copied > i { margin-right: 3px; position: relative; top: 1px; }
-.code-select > .cbutton:hover ~ .tooltip2 { display: inline-block; }
 .code-select > .cbutton {
   cursor: pointer; display: inline-block; background: none; border: none; margin: 0;
   padding: 0; -webkit-appearance: none; appearance: none;
@@ -3476,7 +3470,7 @@ sup.reference:target {
    boxes -- an even rhythm by construction, instead of per-icon margins on differently-sized
    glyphs (which make the two visible gaps diverge). Vertical centering stays on the leaf icon
    anchors (the translateY lift below), NOT here: a transform on this cluster would become the
-   containing block for the share menu's position:fixed mobile overlay and misplace it. */
+   containing block for the share menu's position:fixed card and misplace it. */
 .heading-actions {
   display: inline-flex; align-items: center; gap: 0.25rem;
   vertical-align: middle;
@@ -3544,7 +3538,7 @@ sup.reference:target {
   background: none; border: 0; margin: 0; padding: 0; font: inherit; line-height: 1; cursor: pointer;
   /* Same ink-centering nudge as .mw-editsection a (identical em -> the two stay mutually aligned).
      Safe on the button: the share menu-wrapper is a sibling, not a descendant, so this transform
-     does not become its containing block (the @440px position:fixed menu is unaffected). */
+     does not become its containing block (the position:fixed menu is unaffected). */
   transform: translateY(-0.035em);
 }
 .share-tooltip .headline-anchor:hover { color: var(--link); text-decoration: none; }
@@ -3654,27 +3648,17 @@ sup.reference:target {
    blank line even while hidden). Inline keeps the "#id" marker on the title line and the cluster
    right after the text. Standalone (non-heading) .mpa-visible keeps its block label styling above. */
 .wiki-content :is(h1, h2, h3, h4, h5, h6) .manually-placed-anchor.mpa-visible { display: inline; margin: 0; }
-/* Centered under the button; top:100% + padding-top (not a top offset) so the 0.3rem visual gap
-   is INSIDE the hovered wrapper -- no dead zone where the pointer leaves :hover moving button->menu. */
-.share-tooltip .menu-wrapper { display: none; position: absolute; left: 50%;
-  top: 100%; transform: translateX(-50%); padding-top: 0.3rem; z-index: 40; }
-/* A HEADING's share button sits at the title end -- a variable x within the column -- so NO
-   button-anchored (absolute) position is universally safe: left:50% overflows the right edge for a
-   button near the column end, right:0 clips off the left edge for a short heading, and either is
-   clipped inside a .tcc-section (overflow:hidden) tab pane (a common structure on these pages).
-   Anchor the heading menu to the VIEWPORT instead -- a fixed, centered card (the phone treatment)
-   -- so it is always fully on-screen at every width and button position, never clipped by an
-   ancestor. TRADE-OFF: a fixed card is detached from the button, so the pure-:hover reveal path
-   has a dead-zone (moving button->card drops :hover before arrival) and a mouse user with JS off
-   on a browser that does not focus <button> on click (macOS Safari/Firefox) cannot open it. The
-   primary paths are unaffected: a JS click (.share-open) and keyboard :focus-within both hold the
-   card open regardless of pointer, and on Linux browsers a click focuses the button so :focus-within
-   opens it with JS off too. The base centered rule + the <=800px right-align + the <=440px phone
-   rule below still govern the FOOTER share and the authored .is-open demo, which keep their own
-   anchoring. */
-.wiki-content .heading-actions .share-tooltip .menu-wrapper {
-  position: fixed; top: 55px; left: 50%; right: auto; bottom: auto;
-  transform: translateX(-50%); padding-top: 0;
+/* EVERY share window is a card centred on the VIEWPORT: heading, visible anchor, footer. The button can
+   be anywhere, so no button-anchored position is safe: it leaves the screen near an edge and is cut
+   off inside a .tcc-section (overflow:hidden) tab pane.
+   Centred with margins, never with a transform: a transform also shifts the in-flow .is-open figure.
+   TRADE-OFF: the card is detached from the button, so a pure :hover reveal drops on the way to it, and
+   a mouse user with JS off on a browser that does not focus <button> on click (macOS Safari/Firefox)
+   cannot open it. A JS click (.share-open) and keyboard :focus-within hold the card open.
+   check-overlay-viewport.py opens every window and measures all four sides. */
+.share-tooltip .menu-wrapper {
+  display: none; position: fixed; top: 55px; left: 0; right: 0; z-index: 40;
+  width: fit-content; margin-inline: auto;
 }
 /* `:focus-within` reveals for keyboard; `:hover` ONLY where a real pointer exists. On TOUCH a tap
    leaves a STICKY :hover on the tapped element and its ancestors, so after tapping the close (x)
@@ -3686,27 +3670,30 @@ sup.reference:target {
   .share-tooltip:hover .menu-wrapper { display: block; }
 }
 /* Tap/click opens a PERSISTENT state (app.js .share-open) -- a mobile tap does not hold :hover or
-   :focus-within, so without this the menu never stays open on a phone. Same positioning as hover
-   (absolute; the max-width:440px block below makes it the centered fixed overlay on phones). */
+   :focus-within, so without this the menu never stays open on a phone. */
 .share-tooltip.share-open .menu-wrapper { display: block; }
 /* An authored illustration (Figure: Share Button) shows the menu OPEN inline -- a static page
    has no hover, so flow the menu in place rather than floating it. */
 .share-tooltip.is-open .menu-wrapper { display: block; position: static; margin-top: 0.3rem; }
 /* Visible (x) to close the share menu (app.js initShareLazy wires it to .share-open). Overlays the
    menu's top-right corner; a SIBLING of .menu (not inside it), so the per-heading proto clone --
-   which replaces .menu's contents -- never wipes it. The 0.3rem is the wrapper's padding-top gap. */
+   which replaces .menu's contents -- never wipes it. */
 .share-tooltip .menu-close {  /* position only; the circular appearance comes from .popover-close */
   position: absolute; top: 0.45rem; right: 0.45rem; z-index: 1;
 }
 .share-tooltip .menu-close:hover { color: #333; }
 /* The static authored demo (.is-open) flows the menu inline with no toggle JS and renders no (x),
-   so it needs no close rule. On phones the wrapper is a fixed overlay; keep the (x) at its corner. */
+   so it needs no close rule. */
 /* production ShareTooltip.css: a white, centered menu (not the surface/left-aligned one) */
 .share-tooltip .menu { display: block; width: 315px; max-width: calc(100vw - 10px);
   max-height: min(70vh, 34rem); overflow-y: auto;
   padding: 10px; font-size: 13px; font-weight: normal; text-align: center;
   background: #fff; color: #333; border: 1px solid #eee;
   border-radius: 10px; box-shadow: 1px 1px 3px rgb(0 0 0 / 20%); }
+/* In flow the column is narrower than the screen (body inset, list, table cell). Every level needs the
+   cap: the fixed menu width is the minimum width of each box around it. 0.45rem = the left margin. */
+.share-tooltip.is-open { max-width: calc(100% - 0.45rem); }
+.share-tooltip.is-open .menu-wrapper, .share-tooltip.is-open .menu { max-width: 100%; }
 /* The share card is ALWAYS light (prod is light-only; .menu / .share-panel hardcode #fff/#333).
    Re-ground EVERY theme token its inner components read -- .code-select (the URL + copy boxes),
    .share-open-panel (the social-open confirm popover), the copied toast -- to their LIGHT values,
@@ -3726,15 +3713,6 @@ sup.reference:target {
    Reserve symmetric horizontal room on its headline so the centred title never runs under the
    close (the ".../link!" collision). The .share-panel menu has no close, so it is NOT padded. */
 .share-tooltip .menu-headline { padding: 0 2.6rem; }
-/* keep the menu on-screen on phones (ShareTooltip.css overflow handling) */
-@media (max-width: 800px) {
-  .share-tooltip .menu-wrapper { left: auto; right: 0; transform: none; }
-}
-@media (max-width: 440px) {
-  /* Center the fixed 315px menu on phones. Right-pinning (right:5px) left a wide gap on the
-     left and pushed the rightmost social icon off the right edge. */
-  .share-tooltip .menu-wrapper { position: fixed; top: 55px; left: 50%; right: auto; transform: translateX(-50%); }
-}
 .share-tooltip .share-social, .share-panel .share-social {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0.5rem 0 0.2rem;
 }
@@ -3890,7 +3868,7 @@ sup.reference:target {
 /* Footer brand-line edit+share even-rhythm cluster (mirrors .heading-actions): the flex gap owns
    the spacing, so brand-text -> cluster and edit -> share gaps are equal between the 24px icon
    boxes. NO transform here -- it would become the containing block for the share menu's
-   position:fixed mobile overlay and misplace it (the footer keeps the share anchor at
+   position:fixed card and misplace it (the footer keeps the share anchor at
    transform:none; it aligns to the brand text, not a heading cap). */
 .footer-actions {
   display: inline-flex; align-items: center; gap: 0.25rem;
@@ -3898,17 +3876,6 @@ sup.reference:target {
 }
 .footer-actions .footer-edit, .footer-actions .share-tooltip { margin-left: 0; }
 .footer-share .menu { --muted: #6b7177; }
-@media (min-width: 441px) {
-  /* The footer icon sits at the LEFT of the brand line, so anchor the 315px menu to the left
-     edge and open it UPWARD (footer is at the page bottom). The >=800px rule anchors it right,
-     which would run the menu off the left edge.
-     The 0.3rem button->menu gap is INTERNAL padding of the (hovered) wrapper, NOT an external
-     `bottom` offset -- an external offset leaves a dead zone that drops :hover on a slow mouse-up,
-     so the menu closes before the pointer reaches it. Mirrors the heading menu's downward bridge
-     (`top:100%; padding-top:0.3rem`), flipped for the upward footer menu. */
-  .footer-share .menu-wrapper { top: auto; bottom: 100%; left: 0; right: auto;
-    padding-top: 0; padding-bottom: 0.3rem; }
-}
 /* :not() so this standalone float applies ONLY to a bare floated image / the Contributor box,
    NOT the flex .left-right-image-text widget, whose `image-right` token is merely a
    flex-direction modifier (flex-direction:row-reverse elsewhere). Without it the flex widget

@@ -195,6 +195,7 @@
         cop.appendChild(document.createTextNode(" Copied to clipboard!"));
         tip.appendChild(hov);
         tip.appendChild(cop);
+        tip.setAttribute("popover", "manual");
         var wrap = document.createElement("span");
         var vp = document.createElement("span");
         vp.className = "viewport";
@@ -225,9 +226,35 @@
         }
         block.removeAttribute("tabindex");
         block.classList.add("js-fully-loaded");
+        // The hint is in the top layer: a tab pane or the scrolling share menu cannot cut it off. It is
+        // centred above the BUTTON, or below it without room above: a box can be taller than the screen.
+        function hideTip() {
+          window.removeEventListener("scroll", hideTip, true);
+          window.removeEventListener("resize", hideTip);
+          tip.togglePopover(false);
+        }
+        function showTip() {
+          var GAP = 8, MARGIN = 8;
+          tip.togglePopover(true);
+          var r = btn.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+          var mid = r.left + r.width / 2, above = r.top - GAP - h;
+          var left = Math.max(MARGIN, Math.min(mid - w / 2, document.documentElement.clientWidth - w - MARGIN));
+          tip.classList.toggle("tip-below", above < MARGIN);
+          tip.style.left = left + "px";
+          tip.style.top = (above < MARGIN ? r.bottom + GAP : above) + "px";
+          // 13px = the corner radius plus half the arrow
+          tip.style.setProperty("--arrow-x", Math.max(13, Math.min(mid - left, w - 13)) + "px");
+          window.addEventListener("scroll", hideTip, true);
+          window.addEventListener("resize", hideTip);
+        }
+        btn.addEventListener("mouseenter", showTip);
+        btn.addEventListener("mouseleave", function () {
+          if (!block.classList.contains("copied")) hideTip();
+        });
         var timer;
         function markCopied() {
           block.classList.add("copied");
+          showTip();
           // the logo-button variant keeps its logo; only the glyph variant swaps to a check.
           if (!imgSrc) {
             btn.classList.remove("fa-regular", "fa-clone", "fa-rotate-90");
@@ -236,6 +263,7 @@
           clearTimeout(timer);
           timer = setTimeout(function () {
             block.classList.remove("copied");
+            hideTip();
             if (!imgSrc) {
               btn.classList.remove("fa-solid", "fa-check");
               btn.classList.add("fa-regular", "fa-clone", "fa-rotate-90");
