@@ -567,7 +567,7 @@ a:hover { color: var(--link-hover); text-decoration: underline; text-underline-o
    column (a long filename can exceed a phone width and must not be clipped or truncated) --
    CSS-only, no JS. The icon takes currentColor (theme-correct in dark, unlike a fixed-fill <img>). */
 .github-link-widget .gh-icon { color: var(--muted); flex: none; }
-/* DIRECT child only: a {{#githublink}} pill also contains a nested .ext-link-to-archive > a
+/* DIRECT child only: a pill also contains a nested .ext-link-to-archive > a
    (the archive marker), which must keep its own center-aligned 24x24 box -- a descendant
    `.github-link-widget a` would clobber it. The min-width:0 lets the link shrink below its
    content width inside the flex widget so the wrap engages. */
@@ -1008,10 +1008,6 @@ body.site-whonix .site-logo-mark {
   :root[data-theme="dark"] .mw-unrendered,
   :root:not([data-theme="light"]) .mw-unrendered {
     color: #b00020 !important; background: #fdecea !important; border-color: #b00020 !important;
-  }
-  :root[data-theme="dark"] .page-home .slogan-pills .pill a,
-  :root:not([data-theme="light"]) .page-home .slogan-pills .pill a {
-    color: #0b57d0 !important; border-color: #9dc0f5 !important;
   }
 }
 /* DIRECT-child ul only: the horizontal top bar. `.site-nav ul` (unscoped) also matched the
@@ -3149,51 +3145,6 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
 
 /* ---- misc content hooks ---- */
 .tagline { color: var(--fg-soft); }
-/* Sub-slogan pills ({{#sloganpills}}): solid brand-button chips (homepage tagline row). */
-.slogan-pills { list-style: none; margin: 0.6rem 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.slogan-pills .pill { display: inline-block; }
-/* Font-independent hero pill layout. With plain flex-wrap the 3 chips pair greedily by chip width,
-   which is font-dependent -- and the system sans stack renders a DIFFERENT face per visitor (local
-   Roboto vs the OS sans), so flex-wrap would give an inconsistent 2-vs-3-row shape across fonts.
-   At/above 359px pin the 2-row shape STRUCTURALLY via grid (row 1 = first two chips at natural
-   width, row 2 = third chip) so every font wraps to the SAME 2 rows; below 359px all fonts already
-   stack 3 rows (untouched). No web font => no swap, so this is cross-font consistency, not a swap fix.
-   CSP-safe: a plain stylesheet rule, no inline/JS; grid overrides the base display:flex. */
-@media (min-width: 359px) {
-  .slogan-pills { display: grid; grid-template-columns: max-content max-content;
-                  justify-content: start; align-items: start; }
-  .slogan-pills .pill:last-child { grid-column: 1 / -1; justify-self: start; }
-}
-.slogan-pills .pill a {
-  display: block; background: var(--btn-primary); color: var(--btn-primary-fg);
-  font-weight: 600; font-size: 0.9rem;
-  padding: 7px 16px; border-radius: var(--btn-radius); text-decoration: none;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
-}
-.slogan-pills .pill a:hover { background: var(--btn-primary-hover); }
-/* HOMEPAGE ONLY: the slogan-pills intentionally use the transparent secondary/outline treatment
-   so the solid Download button reads as the clear primary CTA. Other pages keep the solid primary
-   button above. Text colors are AA-contrast (light #0b57d0 ~6.4:1, dark #7fb0f0 ~7.6:1). */
-.page-home .slogan-pills .pill a {
-  background: transparent; color: #0b57d0; border: 1.5px solid #9dc0f5; box-shadow: none;
-}
-.page-home .slogan-pills .pill a:hover {
-  background: #eef4fe; color: #0a4cb8; border-color: #0b57d0; box-shadow: none;
-}
-:root[data-theme="dark"] .page-home .slogan-pills .pill a {
-  background: transparent; color: #7fb0f0; border-color: #39506f;
-}
-:root[data-theme="dark"] .page-home .slogan-pills .pill a:hover {
-  background: #15233b; color: #a9cbf7; border-color: #2b6fd6;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .page-home .slogan-pills .pill a {
-    background: transparent; color: #7fb0f0; border-color: #39506f;
-  }
-  :root:not([data-theme="light"]) .page-home .slogan-pills .pill a:hover {
-    background: #15233b; color: #a9cbf7; border-color: #2b6fd6;
-  }
-}
 /* {{IntroLike}} mid-page callout (production Utility.css) -- a soft italic gray box used
    INSIDE content (e.g. Tor, Shell). Child paragraphs stack into one continuous tinted band.
    The page LEAD ({{Intro}} marker form + the builder's synthetic .page-lead) is NOT this box:
@@ -3310,8 +3261,7 @@ body:has(.bottom-stack .stage-banner) .back-to-top { bottom: calc(4.5rem + 20px)
    The global `.wiki-content p{max-width:66ch}` pins that <p> to the column's LEFT edge, so
    `text-align:center` only centers within a left-anchored box -- the button/link land well left
    of the column center. Drop the cap on homepage align wrappers so centering spans the full
-   column (matches the Whonix prod hero). (.hero-learn is dead code -- no
-   element emits that class -- so the old size rule is removed.) */
+   column (matches the Whonix prod hero). */
 .page-home .align-center > p,
 .page-home .align-right > p { max-width: none; margin-inline: auto; }
 /* Centered homepage section bodies ({{Align|middle|...}} inside a section): keep the readable
@@ -3876,7 +3826,7 @@ sup.reference:target {
   background: var(--surface-2); color: var(--link-hover); font-size: 0.9rem; text-decoration: none;
 }
 .share-open-panel .share-open:hover { text-decoration: none; background: var(--surface); }
-/* Privacy-mirror trigger (the {{#videolink}} video widget): a <button popovertarget> with a plain
+/* Privacy-mirror trigger (the video widget): a <button popovertarget> with a plain
    button reset. It opens the .mirror-open-panel confirm (invidious) and never connects to the third
    party itself. */
 .mirror-confirm {
@@ -4763,7 +4713,7 @@ body.page-home { container-type: inline-size; }
 .toc a:hover { text-decoration: none; }
 
 /* VideoLink: general icon + text link + a small inline row of platform icons. The
-   source icons are 600px; width/height attrs (set in videolink()) size them, this just
+   source icons are 600px; width/height attrs (set in _video_widget()) size them, this just
    lays them out inline like production. */
 /* Prod groups the video link + platform icons in a subtle rounded box (not loose inline), with
    smaller icons. Box = theme surface (white-ish in light, like prod); icons capped to ~1.1em. */
@@ -5997,7 +5947,6 @@ body.mini-modal-active { overflow: hidden; }
 .mwc-toggle,
 .expand-or-collapse-all-button,
 .paypal > .content .submit,
-.slogan-pills .pill a,
 .consent-dismiss,
 .stage-dismiss {
   cursor: pointer;
@@ -6031,7 +5980,6 @@ body.mini-modal-active { overflow: hidden; }
 .mwc-toggle:focus-visible,
 .expand-or-collapse-all-button:focus-visible,
 .paypal > .content .submit:focus-visible,
-.slogan-pills .pill a:focus-visible,
 .consent-dismiss:focus-visible,
 .stage-dismiss:focus-visible,
 .sitenotice-close:focus-visible,
@@ -6050,7 +5998,6 @@ body.mini-modal-active { overflow: hidden; }
 .mwc-toggle:active,
 .expand-or-collapse-all-button:active,
 .paypal > .content .submit:active,
-.slogan-pills .pill a:active,
 .consent-dismiss:active,
 .stage-dismiss:active {
   transform: translateY(1px);
@@ -6072,7 +6019,6 @@ body.mini-modal-active { overflow: hidden; }
   .mwc-toggle,
   .expand-or-collapse-all-button,
   .paypal > .content .submit,
-  .slogan-pills .pill a,
   .consent-dismiss,
   .stage-dismiss,
   .sitenotice-close,
@@ -6088,7 +6034,6 @@ body.mini-modal-active { overflow: hidden; }
   .mwc-toggle:active,
   .expand-or-collapse-all-button:active,
   .paypal > .content .submit:active,
-  .slogan-pills .pill a:active,
   .consent-dismiss:active,
   .stage-dismiss:active,
   .popover-close:active { transform: none; }
