@@ -13,22 +13,24 @@
    LS_LEGAL_ACK / LS_STAGE / LS_SITENOTICE) -- this runs before app.js loads. */
 (function () {
   "use strict";
+  // Throws when the browser blocks storage: then nothing is stored, and the system theme applies.
+  function stored(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
   try {
     var d = document.documentElement;
     // JS on -> CSS hides .show-for-nojs-only (pre-paint, no flash of the no-JS fallback).
-    // First: localStorage throws when the browser blocks storage.
     d.classList.add("client-js");
-    var L = localStorage;
-    var t = L.getItem("theme");
+    var t = stored("theme");
     if (t === "dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches))
       d.setAttribute("data-theme", "dark");
-    if (L.getItem("legal-agreement-banner-dismissed") === "1")
+    if (stored("legal-agreement-banner-dismissed") === "1")
       d.classList.add("legal-ack-hidden");
-    if (L.getItem("stage-notice-dismissed") === "1")
+    if (stored("stage-notice-dismissed") === "1")
       d.classList.add("stage-notice-hidden");
     // Site-notice is keyed by the active banner id (data-sn-id on <html>): a bumped id re-shows.
     var s = d.getAttribute("data-sn-id");
-    if (s && L.getItem("sitenotice-dismissed") === s)
+    if (s && stored("sitenotice-dismissed") === s)
       d.classList.add("sitenotice-hidden");
   } catch (e) {}
 })();
