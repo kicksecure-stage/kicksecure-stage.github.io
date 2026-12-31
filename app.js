@@ -228,7 +228,12 @@
         block.classList.add("js-fully-loaded");
         // The hint is in the top layer: a tab pane or the scrolling share menu cannot cut it off. It is
         // centred above the BUTTON, or below it without room above: a box can be taller than the screen.
+        // An open popover comes back with its share window, so it closes when the button is hidden.
+        var btnView = new IntersectionObserver(function (entries) {
+          if (!entries[entries.length - 1].isIntersecting) hideTip();
+        });
         function hideTip() {
+          btnView.disconnect();
           window.removeEventListener("scroll", hideTip, true);
           window.removeEventListener("resize", hideTip);
           tip.togglePopover(false);
@@ -244,6 +249,7 @@
           tip.style.top = (above < MARGIN ? r.bottom + GAP : above) + "px";
           // 13px = the corner radius plus half the arrow
           tip.style.setProperty("--arrow-x", Math.max(13, Math.min(mid - left, w - 13)) + "px");
+          btnView.observe(btn);
           window.addEventListener("scroll", hideTip, true);
           window.addEventListener("resize", hideTip);
         }
@@ -2916,11 +2922,7 @@
       var t = tip.querySelector(".headline-anchor");   // every share-tooltip carries one
       tip.classList.toggle("share-open", open);
       t.setAttribute("aria-expanded", open ? "true" : "false");
-      if (!open) {
-        if (tip.contains(document.activeElement)) document.activeElement.blur();
-        // An open copy hint would show again, without a pointer, when the window opens next.
-        tip.querySelectorAll(".tooltip2[popover]").forEach(function (hint) { hint.togglePopover(false); });
-      }
+      if (!open && tip.contains(document.activeElement)) document.activeElement.blur();
       // On reopen, clear any x-dismiss display override (see the .menu-close handler) so the
       // menu can show again.
       if (open) { var w = tip.querySelector(".menu-wrapper"); if (w) w.style.display = ""; }
